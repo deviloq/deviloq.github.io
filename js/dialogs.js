@@ -8,6 +8,7 @@ function openProductDialog(id) {
   document.body.classList.add('product-dialog-open');
 }
 function closeProductDialog(id) {
+  if (id === 'portfolioCvDialog' && typeof confirmResumeStudioClose === 'function' && !confirmResumeStudioClose()) return;
   document.getElementById(id)?.close();
 }
 function initializeProductDialogs() {

@@ -1,0 +1,463 @@
+/* =========================================================================
+   Deviloq — "Gather" identity layer (approved 2026-12-19)
+   Loaded after main.css and product.css. It maps the app's existing tokens to
+   Gather, removes the old grid and grain, and restyles shared components.
+   Landing-only styles live in css/landing.css.
+   Site themes: no data-theme (stored "gradient") = dark, data-theme="light" = light.
+   ========================================================================= */
+
+/* ---------- tokens ---------- */
+@property --m { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --tilt { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+/* :root[data-theme] matches the specificity of main.css's light block, so this layer wins. */
+:root,
+:root[data-theme] {
+  --g-bg: #080b22;
+  --g-bg-2: #0d112c;
+  --g-paper: #131838;
+  --g-paper-2: #181e44;
+  --g-ink: #eef0ff;
+  --g-ink-2: #a5abd0;
+  --g-line: #262c56;
+  --g-line-strong: #3a4278;
+  --g-ultra: #7d86ff;
+  --g-ultra-press: #949cff;
+  --g-on-ultra: #080b22;
+  --g-ultra-soft: #1c2257;
+  --g-saffron: #ffc14a;
+  --g-band: #2f3bff;
+  --g-band-ink: #ffffff;
+  --g-danger: #ff7a7a;
+  --g-success: #5fd4b0;
+  --g-term: #04061a;
+  --g-term-ink: #dfe3ff;
+  --g-term-dim: #7a81b5;
+  --g-term-hl: #9fe8d9;
+  --g-k-project: #8c94ff;
+  --g-k-lab: #33cdb6;
+  --g-k-note: #ffc14a;
+  --g-k-cert: #ff7fa8;
+  --g-k-goal: #ab90ff;
+  --g-shadow-sm: 0 1px 2px rgb(0 0 0 / 30%), 0 6px 16px -8px rgb(0 0 0 / 60%);
+  --g-shadow-lg: 0 2px 6px rgb(0 0 0 / 30%), 0 30px 70px -24px rgb(0 0 0 / 70%);
+  --g-ease: cubic-bezier(.16, 1, .3, 1);
+  --g-font: "Recursive", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --g-font-display: "Recursive", ui-sans-serif, system-ui, sans-serif;
+  --g-mono: "Recursive", "IBM Plex Sans Arabic", ui-monospace, "Cascadia Code", monospace;
+
+  /* the app's existing token names, mapped to Gather */
+  --background: var(--g-bg);
+  --card: var(--g-paper);
+  --card2: var(--g-bg-2);
+  --border: var(--g-line);
+  --text: var(--g-ink);
+  --muted: var(--g-ink-2);
+  --blue: var(--g-ultra);
+  --green: var(--g-ultra);
+  --red: var(--g-danger);
+  --accent-strong: var(--g-band);
+  --accent-hover: #4752ff;
+  --on-accent: #ffffff;
+  --chip: var(--g-ultra-soft);
+  --grid-line: transparent;
+  --header-background: var(--g-bg);
+  --page-gradient: none;
+  --control-border: var(--g-line-strong);
+  --control-height: 44px;
+  --control-radius: 12px;
+  --card-radius: 18px;
+  --shadow-card: var(--g-shadow-sm);
+  --shadow-dialog: var(--g-shadow-lg);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --g-bg: #eceef3;
+  --g-bg-2: #e3e6ee;
+  --g-paper: #ffffff;
+  --g-paper-2: #f6f7fa;
+  --g-ink: #0f1433;
+  --g-ink-2: #4b5274;
+  --g-line: #d3d7e3;
+  --g-line-strong: #a9afc6;
+  --g-ultra: #2b36f5;
+  --g-ultra-press: #1f28d4;
+  --g-on-ultra: #ffffff;
+  --g-ultra-soft: #dde0ff;
+  --g-saffron: #ffb21e;
+  --g-band: #2b36f5;
+  --g-band-ink: #ffffff;
+  --g-danger: #c62828;
+  --g-success: #087a6b;
+  --g-term: #0f1433;
+  --g-term-ink: #dfe3ff;
+  --g-term-dim: #8a91c2;
+  --g-k-project: #2b36f5;
+  --g-k-lab: #087a6b;
+  --g-k-note: #d98a00;
+  --g-k-cert: #c2305f;
+  --g-k-goal: #6c48ec;
+  --g-shadow-sm: 0 1px 2px rgb(15 20 51 / 6%), 0 4px 12px -6px rgb(15 20 51 / 18%);
+  --g-shadow-lg: 0 2px 4px rgb(15 20 51 / 4%), 0 30px 60px -24px rgb(15 20 51 / 32%);
+  --accent-hover: var(--g-ultra-press);
+  color-scheme: light;
+}
+
+:root[lang="ar"] {
+  --g-font: "IBM Plex Sans Arabic", "Recursive", ui-sans-serif, system-ui, sans-serif;
+  --g-font-display: "Noto Kufi Arabic", "Recursive", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- base ---------- */
+body,
+html[lang="ar"] body {
+  font-family: var(--g-font);
+  font-variation-settings: "MONO" 0;
+  background: var(--g-bg);
+  background-image: none;
+  color: var(--g-ink);
+  -webkit-font-smoothing: antialiased;
+}
+#portfolioView,
+#portfolioView[data-portfolio-theme] { background-image: none; }
+body::after,
+#cursorGlow { display: none !important; }
+#scrollProgress { background: var(--g-ultra); height: 2px; }
+::selection { background: var(--g-saffron); color: #0f1433; }
+:focus-visible { outline: 2.5px solid var(--g-ultra); outline-offset: 3px; }
+
+h1, h2, h3,
+.section-title,
+.product-dialog-header h2,
+.modal-header h2 {
+  font-family: var(--g-font-display);
+  letter-spacing: -.02em;
+}
+:lang(ar) h1, :lang(ar) h2, :lang(ar) h3,
+:lang(ar) .section-title { letter-spacing: 0; }
+
+/* Labels that used the generic monospace now use Recursive's mono cut. */
+#landingView .release-latest, #portfolioView .username, .app-loading, .certificate-category,
+.community-card-meta, .completion-check-item b, .content-view-count, .currently-learning-status,
+.directory-filter-chip, .featured-profile-avatar, .featured-profile-identity span, .featured-specialty,
+.featured-tech-list span, .github-language-chip, .github-repository-meta, .growth-status, .knowledge-card
+li::before, .landing-kicker, .layout-drag-handle, .learning-post-date, .onboarding-preview-avatar,
+.onboarding-preview-label, .onboarding-preview-tech span, .onboarding-preview-terminal strong,
+.onboarding-preview-username, .platform-footer-bottom, .platform-footer-links h3,
+.profile-customization-heading > span, .profile-editor-preview, .profile-specialty, .project-hover-label,
+.project-hover-tools, .readme-live-preview-bar, .section-small-title, .share-url-row input, .tag,
+.tech-icon-fallback, .tech-picker-category h4, .terminal, .terminal-bar, .user-result-avatar,
+.user-result-copy span, .product-dialog .product-eyebrow, code, pre, kbd {
+  font-family: var(--g-mono);
+  font-variation-settings: "MONO" 1;
+}
+.section-small-title,
+.landing-kicker,
+.product-dialog .product-eyebrow {
+  color: var(--g-ink-2);
+  letter-spacing: .04em;
+  font-weight: 600;
+}
+.project-title, .logo, .platform-logo, .platform-footer-brand strong, .stat-value, .avatar {
+  font-family: var(--g-font-display);
+  font-variation-settings: "MONO" 0;
+}
+.section-title {
+  font-weight: 750;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.08;
+}
+:lang(ar) .section-title { line-height: 1.4; }
+
+/* ---------- brand ---------- */
+.platform-logo,
+.logo {
+  gap: 10px;
+  font-size: 21px;
+  font-weight: 760;
+  letter-spacing: -.03em;
+}
+.platform-logo .platform-logo-word,
+.footer-brand-lockup span {
+  text-transform: lowercase;
+  font-variation-settings: "MONO" 0, "wght" 760;
+  transition: font-variation-settings .45s var(--g-ease);
+}
+.platform-logo:hover .platform-logo-word { font-variation-settings: "MONO" 1, "wght" 520; }
+.platform-logo img { width: 32px; height: 32px; border-radius: 8px; }
+.logo span { color: var(--g-ultra); }
+
+/* ---------- buttons ---------- */
+.platform-button,
+.button,
+.auth-submit,
+.contact-submit {
+  border-radius: var(--control-radius);
+  font-weight: 640;
+  letter-spacing: -.005em;
+  font-variation-settings: "MONO" 0;
+  transition: background-color .2s, border-color .2s, color .2s, box-shadow .2s, transform .2s var(--g-ease), font-variation-settings .35s var(--g-ease);
+}
+.platform-button {
+  background: transparent;
+  border: 1.5px solid color-mix(in srgb, var(--g-ink) 18%, transparent);
+  color: var(--g-ink);
+}
+.platform-button:hover {
+  border-color: var(--g-ink);
+  color: var(--g-ink);
+  transform: none;
+}
+.platform-button.primary,
+.button,
+.auth-submit,
+.contact-submit {
+  background: var(--g-band);
+  border-color: var(--g-band);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--g-band) 90%, transparent);
+}
+.platform-button.primary:hover,
+.button:hover,
+.auth-submit:hover,
+.contact-submit:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #ffffff;
+  font-variation-settings: "MONO" 1;
+}
+:lang(ar) .platform-button, :lang(ar) .button { font-weight: 600; letter-spacing: 0; }
+.danger-button {
+  border-radius: var(--control-radius);
+  font-weight: 640;
+}
+.theme-toggle,
+.lang-toggle {
+  border-radius: 11px;
+  border: 1.5px solid color-mix(in srgb, var(--g-ink) 16%, transparent);
+  background: transparent;
+  color: var(--g-ink);
+}
+.theme-toggle:hover, .lang-toggle:hover { border-color: var(--g-ink); transform: none; }
+.theme-toggle-icon { color: var(--g-ultra); }
+.close-modal {
+  border-radius: 11px;
+}
+
+/* ---------- fields ---------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+textarea,
+select {
+  border-radius: 12px;
+  border-color: var(--g-line);
+  background-color: var(--g-paper);
+  color: var(--g-ink);
+  transition: border-color .2s, box-shadow .2s;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--g-ultra);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-ultra) 22%, transparent);
+  outline: none;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: var(--g-ultra); }
+::placeholder { color: color-mix(in srgb, var(--g-ink-2) 80%, transparent); }
+
+/* ---------- headers ---------- */
+header {
+  background: color-mix(in srgb, var(--g-bg) 96%, transparent);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--g-line);
+}
+nav a { color: var(--g-ink-2); font-weight: 560; }
+nav a:hover { color: var(--g-ink); }
+nav a.active { color: var(--g-ink); }
+nav a::after { background: var(--g-ultra); border-radius: 2px; }
+
+/* ---------- surfaces ---------- */
+.product-dialog,
+dialog#deleteAccountModal {
+  border-radius: 24px;
+  border-color: var(--g-line);
+  background: var(--g-paper);
+  box-shadow: var(--g-shadow-lg);
+}
+.product-dialog::backdrop { background: rgb(4 6 26 / 62%); backdrop-filter: none; }
+:root[data-theme="light"] .product-dialog::backdrop { background: rgb(15 20 51 / 38%); }
+.product-dialog-header { background: var(--g-paper); border-bottom-color: var(--g-line); }
+.product-dialog input:not([type=checkbox]),
+.product-dialog select { border-radius: 12px; background: var(--g-bg); }
+.product-dialog .migration-note {
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--g-saffron) 12%, var(--g-paper));
+  color: var(--g-ink);
+}
+.product-dialog .product-status.success { color: var(--g-success); }
+.settings-nav { background: var(--g-bg-2); }
+.settings-nav button[aria-pressed=true] { color: var(--g-ink); border-color: var(--g-line); }
+.admin-metric strong { color: var(--g-ink); font-family: var(--g-font-display); }
+.notification-item { border-radius: 16px; }
+.modal-header h2 { font-weight: 720; }
+
+/* ---------- motion preference ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .platform-button, .button { transition: none; }
+}
+
+/* =========================================================================
+   App surfaces: auth, onboarding, community, dialogs (stage 2)
+   ========================================================================= */
+.landing-kicker {
+  display: block; padding: 0; border: 0; border-radius: 0; background: none;
+  color: var(--g-ultra); font-family: var(--g-font); font-variation-settings: "MONO" 0;
+  font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+.brand-lockup,
+.platform-logo { font-family: var(--g-font-display); font-variation-settings: "MONO" 0; }
+.brand-lockup span,
+.platform-logo span { text-transform: lowercase; letter-spacing: -.03em; font-weight: 760; }
+.brand-lockup img,
+.platform-logo img { border-radius: 8px; }
+
+/* cards: hairline and depth, no tinted glow on focus */
+.platform-card,
+.user-directory {
+  border: 1px solid var(--g-line);
+  border-radius: 26px;
+  background: var(--g-paper);
+  box-shadow: var(--g-shadow-sm);
+}
+:is(.platform-card, .project-card, .user-result-card, .platform-feature-card, .how-step-card):focus-within {
+  border-color: var(--g-line-strong);
+  box-shadow: var(--g-shadow-sm);
+}
+.platform-card-header h1,
+.platform-card-header h2 { font-weight: 740; letter-spacing: -.03em; }
+html[lang="ar"] .platform-card-header :is(h1, h2) { letter-spacing: 0; }
+.platform-form label { font-size: 14px; font-weight: 600; color: var(--g-ink); }
+.platform-form-hint { font-size: 13px; color: var(--g-ink-2); }
+.platform-message { font-size: 14px; color: var(--g-danger); }
+.platform-message.success { color: var(--g-success); }
+.back-link { color: var(--g-ink-2); font-weight: 560; }
+.back-link:hover { color: var(--g-ink); }
+.auth-text-button { color: var(--g-ultra); font-size: 14px; font-weight: 560; }
+.auth-text-button:hover { color: var(--g-ultra-press); }
+
+/* login / create account: one segmented control */
+.auth-tabs {
+  gap: 4px; padding: 4px; flex-wrap: nowrap;
+  border-radius: 14px; background: var(--g-bg-2);
+}
+.auth-tab,
+.auth-tab:first-child,
+.auth-tab:last-child {
+  min-height: 42px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--g-ink-2); font-weight: 600;
+  transition: background-color .2s, color .2s;
+}
+.auth-tab:hover { color: var(--g-ink); }
+.auth-tab.active { background: var(--g-paper); color: var(--g-ink); box-shadow: var(--g-shadow-sm); }
+
+/* auth and onboarding sit on the page colour, no glow behind them */
+#authView,
+#onboardingView { background: none; }
+#authView .platform-card { box-shadow: var(--g-shadow-lg); }
+
+/* community */
+.community-header {
+  position: relative; top: auto; padding: 18px 0; border: 0; border-radius: 0;
+  background: none; backdrop-filter: none; box-shadow: none;
+}
+.community-header .platform-logo { font-size: 21px; }
+.directory-filter-chip {
+  min-height: 40px; padding: 0 14px; border-radius: 11px;
+  border: 1.5px solid color-mix(in srgb, var(--g-ink) 14%, transparent);
+  background: transparent; color: var(--g-ink); box-shadow: none;
+  font-family: var(--g-font); font-variation-settings: "MONO" 0; font-size: 14px; font-weight: 560; letter-spacing: 0;
+}
+.directory-filter-chip:hover { border-color: var(--g-ink); }
+.directory-filter-chip[aria-pressed="true"],
+.directory-filter-chip.active { background: var(--g-ink); border-color: var(--g-ink); color: var(--g-bg); }
+.featured-profile-avatar,
+.user-result-avatar,
+.avatar { background: var(--g-band); color: #ffffff; box-shadow: none; }
+/* small chips never drop under 12px */
+:is(.featured-specialty, .featured-tech-list span, .tag, .github-language-chip, .certificate-category, .community-card-meta, .growth-status) {
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+/* sentence case everywhere: labels are written the way they are read */
+:is(.currently-learning-status, .growth-status, .project-hover-label, .stat-label, .tech-picker-category h4,
+  #portfolioView .portfolio-nav-heading, .notification-item small, .section-small-title) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* portfolio theme picker: "Gather" is the default theme (stored value stays "cyber") */
+.theme-swatch-cyber { background: #080b22; }
+.theme-swatch-cyber i { background: #7d86ff; }
+.theme-swatch-cyber i:nth-child(2) { background: #ffc14a; }
+.portfolio-theme-option:hover .theme-swatch,
+.portfolio-theme-option input:checked + .theme-swatch {
+  border-color: var(--g-ultra);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-ultra) 22%, transparent);
+  transform: none;
+}
+
+/* =========================================================================
+   Owner dashboard (inside #portfolioView in admin mode)
+   ========================================================================= */
+.dashboard-bar {
+  border: 1px solid var(--g-line); border-radius: 26px;
+  background: var(--g-paper); box-shadow: var(--g-shadow-sm);
+}
+.dashboard-bar h1, .dashboard-bar h2 {
+  font-family: var(--g-font-display); font-variation-settings: "MONO" 0; letter-spacing: -.02em;
+}
+.dashboard-bar .section-small-title { color: var(--g-ink-2); font-family: var(--g-font); font-variation-settings: "MONO" 0; font-size: 14px; }
+.layout-manager { border-color: var(--g-line); border-radius: 20px; background: var(--g-bg); }
+.layout-drag-handle { color: var(--g-ink-2); }
+.notification-badge { background: var(--g-saffron); color: #0f1433; box-shadow: none; }
+
+/* =========================================================================
+   Resume Studio: styling only; editor, steps and export are unchanged
+   ========================================================================= */
+.product-dialog .product-eyebrow,
+.product-dialog .dialog-brand { font-family: var(--g-font); font-variation-settings: "MONO" 0; font-size: 13px; letter-spacing: 0; color: var(--g-ink-2); }
+.product-dialog-header h2 { font-weight: 740; }
+
+/* =========================================================================
+   Loading, empty and error states
+   ========================================================================= */
+.app-loading {
+  color: var(--g-ink-2); font-family: var(--g-font); font-variation-settings: "MONO" 0; font-size: 15px; font-weight: 500;
+}
+.app-loading-logo,
+.app-loading-mark { border-radius: 14px; box-shadow: none; animation: g-loading-breathe 1.6s var(--g-ease) infinite; }
+.app-loading-bar { width: 140px; height: 3px; background: var(--g-line); }
+.app-loading-bar i { background: var(--g-ultra); }
+@keyframes g-loading-breathe { 50% { transform: scale(.94); } }
+.items-empty {
+  border: 0; border-radius: 18px; background: var(--g-bg-2); color: var(--g-ink-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-logo, .app-loading-mark { animation: none; }
+}
+
+/* public portfolio cards: one soft elevation, no wide halo */
+#portfolioView :is(.hero-content, .project-card) { box-shadow: var(--g-shadow-sm); }
+
+/* onboarding: one field surface, readable preview avatar, quiet preview frame */
+.platform-form :is(select, textarea, input[type="file"]) { background-color: var(--g-paper); border-color: var(--g-line); }
+.onboarding-preview-avatar { background: var(--g-band); color: #ffffff; box-shadow: none; }
+.onboarding-live-preview,
+.onboarding-preview-label { letter-spacing: 0; }
+.onboarding-preview-label { font-family: var(--g-font); font-variation-settings: "MONO" 0; font-size: 13px; font-weight: 600; color: var(--g-ink-2); }
+.onboarding-preview-card { border: 1px solid var(--g-line); border-radius: 22px; background: var(--g-paper); box-shadow: var(--g-shadow-lg); }
+
+/* portfolio avatar initials follow the theme ink (white on the light card was invisible) */
+#portfolioView .avatar { color: var(--g-ink); }

@@ -97,6 +97,16 @@
     return document.documentElement.lang === "ar" ? arabic : english;
   }
 
+  // Stored status values stay in English; only the label shown is translated.
+  function statusText(value) {
+    const arabic = document.documentElement.lang === "ar" ? STATIC_UI_AR[value] : "";
+    return arabic || value;
+  }
+
+  function portfolioGreetingText(name) {
+    return uiText(`Hi, I'm ${name} 👋`, `مرحبًا، أنا ${name} 👋`);
+  }
+
   function specialtyText(code) {
     return document.documentElement.lang === "ar"
       ? PROFILE_SPECIALTIES_AR[code] || ""
@@ -105,7 +115,7 @@
 
 
   const PORTFOLIO_THEMES = {
-    cyber: "Cyber",
+    cyber: "Gather",
     minimal: "Minimal",
     github: "GitHub",
     modern: "Modern",
@@ -253,6 +263,26 @@
 
     const url =
       getBasePageURL();
+
+
+    url.searchParams.set(
+      "u",
+      String(username || "")
+        .toLowerCase()
+    );
+
+
+    return url.href;
+  }
+
+
+  // Links that leave the app (copied, shared, printed, og:url) must point at
+  // the public site. Inside the Android app window.location is
+  // https://localhost, which is useless to anyone who receives the link.
+  function buildPublicPortfolioURL(username) {
+
+    const url =
+      new URL(PUBLIC_SITE_URL);
 
 
     url.searchParams.set(
@@ -557,10 +587,10 @@
         const image =
           document.createElement("img");
 
-        image.src =
-          getProfileImageURL(
-            profile.image_path
-          );
+        setStorageImage(
+          image,
+          profile.image_path
+        );
 
         image.alt = "";
         image.loading = "lazy";
@@ -739,7 +769,7 @@
 
     if (profile.image_path) {
       const image = document.createElement("img");
-      image.src = getProfileImageURL(profile.image_path);
+      setStorageImage(image, profile.image_path);
       image.alt = `${profile.display_name || profile.username} profile picture`;
       image.loading = "lazy";
       image.addEventListener("error", () => {
@@ -1157,7 +1187,7 @@
 
       const copied =
         await copyText(
-          buildPortfolioURL(
+          buildPublicPortfolioURL(
             signedInProfile.username
           )
         );
@@ -1207,7 +1237,7 @@
     const modal = document.getElementById("sharePortfolioModal");
     const input = document.getElementById("sharePortfolioUrl");
     const message = document.getElementById("sharePortfolioMessage");
-    const portfolioURL = buildPortfolioURL(signedInProfile.username);
+    const portfolioURL = buildPublicPortfolioURL(signedInProfile.username);
 
     input.value = portfolioURL;
     message.textContent = "";
@@ -2630,7 +2660,13 @@
 
   async function handleLogout() {
 
+    // A resume draft belongs to one account: ask before signing out discards it,
+    // and remove only that account's draft, never another account's.
+    const signingOutUserId = currentUser?.id || "";
+    if (typeof confirmResumeDraftSignOut === "function" && !confirmResumeDraftSignOut(signingOutUserId)) return;
+
     await supabaseClient.auth.signOut();
+    if (signingOutUserId && typeof removeResumeDraft === "function") removeResumeDraft(signingOutUserId);
 
     currentUser = null;
     signedInProfile = null;
@@ -2770,15 +2806,23 @@
      HELPERS
   ========================================= */
 
+  // Escapes all five HTML-significant characters, so the result is safe both
+  // as element text and inside a quoted attribute value ("…" or '…').
+  const HTML_ESCAPES = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  };
+
   function escapeHTML(value) {
 
-    const div =
-      document.createElement("div");
-
-    div.textContent =
-      value ?? "";
-
-    return div.innerHTML;
+    return String(value ?? "")
+      .replace(
+        /[&<>"']/g,
+        character => HTML_ESCAPES[character]
+      );
 
   }
 
@@ -2806,6 +2850,12 @@
   }
 
 
+  const SAFE_URL_HOSTNAME =
+    /^(?:[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\.)*[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?\.?$|^\[[0-9a-f:.]+\]$/i;
+
+  const UNSAFE_URL_CHARACTERS =
+    /["<>\s]/;
+
   function safeHttpUrl(value) {
 
     if (!value) {
@@ -2815,19 +2865,42 @@
     try {
 
       const url =
-        new URL(value);
+        new URL(String(value));
 
       if (
-        url.protocol === "http:"
-        ||
-        url.protocol === "https:"
+        url.protocol !== "http:"
+        &&
+        url.protocol !== "https:"
       ) {
-
-        return url.href;
-
+        return "";
       }
 
-      return "";
+      // The URL parser keeps characters such as `"` in the host, so a
+      // valid-looking link could still break out of an HTML attribute.
+      // Accept only DNS names, IPv4 and bracketed IPv6 hosts, no
+      // credentials, and no HTML-significant characters in the result.
+      if (
+        !SAFE_URL_HOSTNAME.test(url.hostname)
+        ||
+        url.username
+        ||
+        url.password
+      ) {
+        return "";
+      }
+
+      // Apostrophes, backticks and backslashes are legal in some URL parts;
+      // percent-encode them so the result never ends a quoted attribute.
+      const href =
+        url.href.replace(
+          /['`\\]/g,
+          character =>
+            "%" + character.charCodeAt(0).toString(16).toUpperCase()
+        );
+
+      return UNSAFE_URL_CHARACTERS.test(href)
+        ? ""
+        : href;
 
     }
 
@@ -2836,6 +2909,36 @@
       return "";
 
     }
+
+  }
+
+
+  // Owner-supplied URLs never go through an HTML template: the template holds
+  // the element without the attribute, and the value is set as a DOM property.
+  function setSafeUrlAttribute(
+    root,
+    selector,
+    attribute,
+    url
+  ) {
+
+    const element =
+      root.querySelector(selector);
+
+    const safeUrl =
+      safeHttpUrl(url);
+
+    if (!element) {
+      return;
+    }
+
+    if (!safeUrl) {
+      element.remove();
+      return;
+    }
+
+    element[attribute] =
+      safeUrl;
 
   }
 
@@ -3990,29 +4093,44 @@
 
 
   /* CV export uses only the viewed profile and owner-scoped public content.
-     Browser PDF printing preserves selectable text, Arabic shaping and links. */
-  function buildPortfolioCvDocument(profile, sections) {
+     Browser PDF printing preserves selectable text, Arabic shaping and links.
+     options.locale "ar" writes Arabic labels, Latin-digit dates and an RTL page;
+     user text sits in dir="auto" runs so mixed Arabic/English keeps its order. */
+  const CV_LABELS = {
+    en: {summary:"Profile",skills:"Technical skills",education:"Education",projects:"Projects",labs:"Practical labs",
+      certificates:"Certificates",achievements:"Achievements",portfolio:"Portfolio: ",gpa:"GPA: ",certificate:"View certificate ↗",
+      fullPortfolio:"Full portfolio: ",title:" - CV"},
+    ar: {summary:"الملخص المهني",skills:"المهارات التقنية",education:"التعليم",projects:"المشاريع",labs:"المختبرات العملية",
+      certificates:"الشهادات",achievements:"الإنجازات",portfolio:"معرض الأعمال: ",gpa:"المعدل: ",certificate:"عرض الشهادة ↗",
+      fullPortfolio:"معرض الأعمال الكامل: ",title:" - السيرة الذاتية"}
+  };
+  function cvDateLocale(locale) { return locale === "ar" ? "ar-u-nu-latn" : "en"; }
+  function buildPortfolioCvDocument(profile, sections, options = {}) {
+    const locale = options.locale === "ar" ? "ar" : "en";
+    const labels = CV_LABELS[locale];
     const text = value => escapeHTML(String(value ?? ""));
-    const paragraph = value => value ? '<p dir="auto">' + text(value).replace(/\r?\n/g, "<br>") + "</p>" : "";
+    const run = value => '<span dir="auto">' + text(value) + "</span>";
+    const paragraph = value => value ? "<p>" + '<span dir="auto">' + text(value).replace(/\r?\n/g, "<br>") + "</span></p>" : "";
     const link = (url, label) => {
       const safe = safeHttpUrl(url || "");
       return safe ? '<a dir="auto" href="' + text(safe) + '" target="_blank" rel="noopener noreferrer">' + text(label || safe) + "</a>" : "";
     };
-    const section = (heading, rows) => rows.length
-      ? "<section><h2>" + text(heading) + "</h2>" + rows.join("") + "</section>" : "";
+    const section = (key, rows) => rows.length
+      ? '<section data-section="' + key + '"><h2>' + text(labels[key]) + "</h2>" + rows.join("") + "</section>" : "";
     const date = value => {
       if (!value || !/^\d{4}-\d{2}-\d{2}/.test(String(value))) return "";
       const parsed = new Date(String(value).slice(0, 10) + "T00:00:00");
-      return Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString("en", {month:"short",year:"numeric"});
+      return Number.isNaN(parsed.getTime()) ? "" : parsed.toLocaleDateString(cvDateLocale(locale), {month:"short",year:"numeric"});
     };
     const entry = (title, meta, description, url, urlLabel) =>
-      '<article><h3 dir="auto">' + text(title) + "</h3>" +
-      (meta ? '<p class="meta" dir="auto">' + text(meta) + "</p>" : "") +
+      "<article><h3>" + run(title) + "</h3>" +
+      (meta ? '<p class="meta">' + run(meta) + "</p>" : "") +
       paragraph(description) + (url ? '<p class="item-link">' + link(url, urlLabel) + "</p>" : "") + "</article>";
     const name = profile.display_name || profile.username;
     const socials = getProfileSocialLinks(profile);
     const contacts = [
-      link(buildPortfolioURL(profile.username), "Portfolio: @" + profile.username),
+      // U+2066/U+2069 isolate the handle so "@" stays in front of it on RTL pages.
+      link(buildPublicPortfolioURL(profile.username), labels.portfolio + "\u2066@" + profile.username + "\u2069"),
       link(socials.github, socials.github),
       link(socials.linkedin, socials.linkedin),
       link(socials.website, socials.website)
@@ -4023,32 +4141,41 @@
       item.institution,
       [item.degree, item.field_of_study, item.current_level,
         [date(item.start_date), date(item.graduation_date)].filter(Boolean).join(" - "),
-        item.gpa ? "GPA: " + item.gpa : ""].filter(Boolean).join(" · "),
+        item.gpa ? labels.gpa + item.gpa : ""].filter(Boolean).join(" · "),
       item.description
     ));
     const work = items => items.map(item => entry(item.title,
       Array.isArray(item.tags) ? item.tags.join(" · ") : "", item.description, item.link));
     const certificates = sections.certificates.map(item =>
       entry(item.name, [item.organization, date(item.certificate_date)].filter(Boolean).join(" · "),
-        item.description || "", getCertificateFileURL(item.file_path), "View certificate ↗"));
+        item.description || "",
+        // A saved PDF must keep working: uploaded files only have short-lived
+        // signed URLs, so they link to the portfolio's certificates section.
+        isExternalFileLink(item.file_path)
+          ? getCertificateFileURL(item.file_path)
+          : buildPublicPortfolioURL(profile.username) + "#certificates",
+        labels.certificate));
     const achievements = sections.achievements.map(item =>
       entry(item.title, date(item.badge_date), item.description));
     const skills = Array.isArray(profile.tech_stack) ? profile.tech_stack.filter(item => typeof item === "string" && item.trim()) : [];
-    return '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">' +
+    const specialty = (locale === "ar" ? PROFILE_SPECIALTIES_AR : PROFILE_SPECIALTIES)[profile.specialty];
+    return '<!DOCTYPE html><html lang="' + locale + '" dir="' + (locale === "ar" ? "rtl" : "ltr") + '"><head><meta charset="UTF-8">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-      "<title>" + text(name) + " - CV</title><style>" +
+      "<title>" + text(name) + text(labels.title) + "</title><style>" +
       '@page{size:A4;margin:17mm 18mm}*{box-sizing:border-box}html{background:#e8eaed}body{margin:24px auto;padding:18mm;max-width:210mm;background:#fff;color:#192532;font:10.5pt/1.6 Arial,Tahoma,sans-serif;overflow-wrap:anywhere}' +
       'header{border-bottom:2px solid #183d48;padding-bottom:18px;margin-bottom:22px}h1{font-size:28pt;line-height:1.18;letter-spacing:-.7px;margin:0 0 7px;color:#142d37}h2{font-size:11pt;color:#183d48;border-bottom:1px solid #ccd6dc;padding-bottom:5px;margin:22px 0 11px;text-transform:uppercase;letter-spacing:1.2px;break-after:avoid-page}h3{font-size:11pt;margin:0;color:#192532;break-after:avoid-page}p{margin:5px 0;orphans:3;widows:3}article{margin:0 0 14px}article>h3+p{break-before:avoid-page}.specialty{font-size:12pt;color:#47606b}.contacts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:13px;font-size:9pt}.contacts>*{max-width:100%}a{color:#254c5d;text-decoration:none;overflow-wrap:anywhere}.meta{font-size:9.5pt;color:#53616c}.item-link{font-size:9pt}.skills{line-height:1.9}footer{border-top:1px solid #ccd6dc;margin-top:24px;padding-top:10px;font-size:8pt;color:#64727d}' +
+      // Letter spacing breaks Arabic joining; RTL pages keep headings unspaced.
+      'html[lang=ar] :is(h1,h2,h3){letter-spacing:0;text-transform:none}' +
       '@media(max-width:600px){body{margin:0;padding:24px;max-width:100%}h1{font-size:25pt}}@media print{html,body{background:white}body{padding:0;margin:0;max-width:none;font-size:10.5pt}a{color:inherit}header{break-inside:avoid}h1{font-size:28pt}}' +
-      '</style></head><body><header><h1 dir="auto">' + text(name) + "</h1>" +
-      (profile.specialty !== "other" && PROFILE_SPECIALTIES[profile.specialty] ? '<p class="specialty">' + text(PROFILE_SPECIALTIES[profile.specialty]) + "</p>" : "") +
+      "</style></head><body><header><h1>" + run(name) + "</h1>" +
+      (profile.specialty !== "other" && specialty ? '<p class="specialty">' + run(specialty) + "</p>" : "") +
       '<div class="contacts">' + contacts.join("") + "</div></header><main>" +
-      section("Profile", profile.bio || profile.description ? [paragraph(profile.bio || profile.description)] : []) +
-      section("Technical skills", skills.length ? ['<p class="skills" dir="auto">' + skills.map(text).join(" · ") + "</p>"] : []) +
-      section("Education", education) + section("Projects", work(sections.projects)) +
-      section("Practical labs", work(sections.labs)) + section("Certificates", certificates) +
-      section("Achievements", achievements) + "</main><footer>" +
-      link(buildPortfolioURL(profile.username), "Full portfolio: " + buildPortfolioURL(profile.username)) +
+      section("summary", profile.bio || profile.description ? [paragraph(profile.bio || profile.description)] : []) +
+      section("skills", skills.length ? ['<p class="skills">' + skills.map(run).join(" · ") + "</p>"] : []) +
+      section("education", education) + section("projects", work(sections.projects)) +
+      section("labs", work(sections.labs)) + section("certificates", certificates) +
+      section("achievements", achievements) + "</main><footer>" +
+      link(buildPublicPortfolioURL(profile.username), labels.fullPortfolio + buildPublicPortfolioURL(profile.username)) +
       "</footer></body></html>";
   }
 
@@ -4178,6 +4305,35 @@
     rows.push("END:VCARD");
 
 
+    // The Android WebView ignores blob downloads: hand the contact to the
+    // system Contacts app instead.
+    const nativeContacts =
+      getNativePlugin("DeviloqNative");
+
+    if (nativeContacts) {
+      const websites = [
+        { label: "Portfolio", url: buildPublicPortfolioURL(currentProfile.username) },
+        { label: "Website", url: links.website },
+        { label: "GitHub", url: links.github },
+        { label: "LinkedIn", url: links.linkedin }
+      ].filter(site => site.url);
+
+      nativeContacts
+        .saveContact({
+          name: displayName,
+          email: links.email || "",
+          note: currentProfile.bio || "",
+          websites
+        })
+        .catch(() => alert(uiText(
+          "Could not open your contacts app.",
+          "تعذّر فتح تطبيق جهات الاتصال."
+        )));
+
+      return;
+    }
+
+
     const blob = new Blob(
       [rows.join("\r\n")],
       { type: "text/vcard;charset=utf-8" }
@@ -4198,7 +4354,8 @@
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(downloadURL);
+    // Revoking in the same task can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(downloadURL), 1000);
   }
 
 
@@ -5535,7 +5692,7 @@
 
 
     const portfolioURL =
-      buildPortfolioURL(
+      buildPublicPortfolioURL(
         profile.username
       );
 
@@ -5618,7 +5775,7 @@
   function previewPortfolioTheme(value) {
     const theme = normalizePortfolioTheme(value);
     const status = document.getElementById("portfolioThemeStatus");
-    if (status) status.textContent = PORTFOLIO_THEMES[theme].toUpperCase();
+    if (status) status.textContent = PORTFOLIO_THEMES[theme];
     applyPortfolioTheme(theme);
   }
 
@@ -5649,6 +5806,8 @@
     previewPortfolioTheme(theme);
   }
 
+
+  let portfolioIdentityImagePath = "";
 
   function configurePortfolioIdentity(
     profile
@@ -5765,10 +5924,9 @@
       `${displayName} profile picture`;
 
 
-    document.getElementById(
-      "portfolioGreeting"
-    ).textContent =
-      `Hi, I'm ${displayName} 👋`;
+    const greeting = document.getElementById("portfolioGreeting");
+    greeting.dataset.name = displayName;
+    greeting.textContent = portfolioGreetingText(displayName);
 
 
     document.getElementById(
@@ -5827,14 +5985,21 @@
 
 
     if (profile.image_path) {
-      showProfileImage(
-        getProfileImageURL(
-          profile.image_path
-        )
-      );
+      const imagePath =
+        profile.image_path;
+
+      portfolioIdentityImagePath =
+        imagePath;
+
+      requestStorageUrl(imagePath).then(url => {
+        if (url && portfolioIdentityImagePath === imagePath) {
+          showProfileImage(url);
+        }
+      });
     }
 
     else {
+      portfolioIdentityImagePath = "";
       clearMainProfileImage();
     }
 
@@ -5846,8 +6011,9 @@
 
 
     if (dashboardWelcome) {
+      // The isolate marks keep "@name" in one direction inside Arabic text.
       dashboardWelcome.textContent =
-        `${uiText("Manage", "إدارة")} @${username}`;
+        `${uiText("Manage", "إدارة")} \u2066@${username}\u2069`;
     }
 
 
@@ -5902,8 +6068,8 @@
     const element = document.getElementById("userNotFoundMessage");
     const action = document.getElementById("notFoundAction");
     const labels = serviceError
-      ? { eyebrow: ["CONNECTION ISSUE", "مشكلة في الاتصال"], heading: ["Unable to load Deviloq", "تعذر تحميل ديفيلوك"], action: ["Try again", "حاول مجددًا"] }
-      : { eyebrow: ["404 / PORTFOLIO", "404 / البورتفوليو"], heading: ["Portfolio not found", "البورتفوليو غير موجود"], action: ["Back to platform", "العودة إلى المنصة"] };
+      ? { eyebrow: ["Connection problem", "مشكلة في الاتصال"], heading: ["Unable to load Deviloq", "تعذر تحميل ديفيلوك"], action: ["Try again", "حاول مجددًا"] }
+      : { eyebrow: ["Error 404", "خطأ 404"], heading: ["Portfolio not found", "البورتفوليو غير موجود"], action: ["Back to platform", "العودة إلى المنصة"] };
 
     [eyebrow, heading, action].forEach((node, index) => {
       if (!node) return;
@@ -7000,8 +7166,14 @@
     percentElement.textContent = `${percent}%`;
     bar.style.width = `${percent}%`;
     summary.textContent = percent === 100
-      ? "Portfolio complete 🎉"
-      : `Your portfolio is ${percent}% complete`;
+      ? uiText("Portfolio complete 🎉", "اكتمل ملفك الشخصي 🎉")
+      : uiText(`Your portfolio is ${percent}% complete`, `اكتمل ملفك الشخصي بنسبة ${percent}%`);
+
+    // The owner workspace (js/dashboard.js) turns the checks into next-step actions.
+    if (typeof window.renderWorkspaceChecklist === "function") {
+      window.renderWorkspaceChecklist(checks, percent);
+      return;
+    }
 
     checklist.innerHTML = "";
     checks.forEach(([label, done]) => {
@@ -7062,6 +7234,8 @@
 
     const note = document.getElementById("analyticsMigrationNote");
     if (note) note.hidden = migrationReady;
+    window.deviloqDashboardAnalytics = { ...analytics, ready: migrationReady };
+    window.scheduleWorkspaceRender?.();
   }
 
 
@@ -7090,6 +7264,7 @@
     document.getElementById("portfolioCvStatus").textContent = uiText("Preparing portfolio data…", "جارٍ تجهيز بيانات البورتفوليو…");
 
     if (!activePortfolioUserId) {
+      document.getElementById("portfolioCvStatus").textContent = "";
       return;
     }
 
@@ -7098,29 +7273,35 @@
     countedContentKeys.clear();
 
 
-    await Promise.all([
-      loadContentViewCounts(),
-      loadProfile(),
-      loadGitHubHighlights(),
-      loadPortfolioItems(),
-      loadLearningPosts(),
-      loadCurrentLearningItems(),
-      loadEducationItems(),
-      loadAchievementBadges(),
-      loadTestimonials(),
-      loadGrowthItems(),
-      loadKnowledgeSections(),
-      loadCertificates()
-    ]);
+    // Re-enable the resume button even when a section fails to load;
+    // the resume dialog fetches its own data.
+    try {
+      await Promise.all([
+        loadContentViewCounts(),
+        loadProfile(),
+        loadGitHubHighlights(),
+        loadPortfolioItems(),
+        loadLearningPosts(),
+        loadCurrentLearningItems(),
+        loadEducationItems(),
+        loadAchievementBadges(),
+        loadTestimonials(),
+        loadGrowthItems(),
+        loadKnowledgeSections(),
+        loadCertificates()
+      ]);
 
 
-    updatePortfolioStatCounts();
-    updateScrollInterface();
+      updatePortfolioStatCounts();
+      updateScrollInterface();
 
 
-    updatePortfolioCompletion();
-    document.getElementById("downloadCvButton").disabled = false;
-    document.getElementById("portfolioCvStatus").textContent = "";
+      updatePortfolioCompletion();
+    }
+    finally {
+      document.getElementById("downloadCvButton").disabled = false;
+      document.getElementById("portfolioCvStatus").textContent = "";
+    }
     await loadDashboardAnalytics();
 
 
@@ -7348,37 +7529,33 @@
     "bassamTheme";
 
 
+  // Gather has two site themes: dark (stored as "gradient") and light. A stored
+  // "classic" preference from earlier versions is shown as dark.
   const THEME_META_COLORS = {
-    gradient: "#11010a",
-    classic: "#0d1117",
-    light: "#f5f2fc"
+    gradient: "#080b22",
+    classic: "#080b22",
+    light: "#eceef3"
   };
 
 
   const THEME_NEXT = {
     gradient: "light",
-    light: "classic",
-    classic: "gradient"
+    light: "gradient",
+    classic: "light"
   };
 
 
   const THEME_LABELS = {
-    gradient: { next: "Light", icon: "☀", title: "Switch to light theme" },
-    light: { next: "Classic", icon: "◐", title: "Switch to classic theme" },
-    classic: { next: "Gradient", icon: "☾", title: "Switch to gradient theme" }
+    gradient: { next: "Light", nextAr: "فاتح", icon: "☀", title: "Switch to light theme", titleAr: "التبديل إلى الوضع الفاتح" },
+    light: { next: "Dark", nextAr: "داكن", icon: "☾", title: "Switch to dark theme", titleAr: "التبديل إلى الوضع الداكن" },
+    classic: { next: "Light", nextAr: "فاتح", icon: "☀", title: "Switch to light theme", titleAr: "التبديل إلى الوضع الفاتح" }
   };
 
 
   function normalizeSiteTheme(value) {
 
-    if (
-      value === "classic"
-      ||
-      value === "light"
-      ||
-      value === "gradient"
-    ) {
-      return value;
+    if (value === "light") {
+      return "light";
     }
 
     return "gradient";
@@ -7418,6 +7595,9 @@
     const meta =
       THEME_LABELS[normalized];
 
+    const themeLabelsArabic =
+      document.documentElement.lang === "ar";
+
 
     const themeColor =
       document.getElementById(
@@ -7444,7 +7624,7 @@
         String(normalized === "light")
       );
 
-      button.title = meta.title;
+      button.title = themeLabelsArabic ? meta.titleAr : meta.title;
 
       const buttonLabel =
         document.getElementById(
@@ -7456,7 +7636,7 @@
         );
 
       if (buttonLabel) {
-        buttonLabel.textContent = meta.next;
+        buttonLabel.textContent = themeLabelsArabic ? meta.nextAr : meta.next;
       }
 
       const buttonIcon =
@@ -7686,7 +7866,7 @@
     "Education": "التعليم", "Badges": "الشارات", "Testimonials": "التوصيات", "Growth": "التطور", "Knowledge": "المعرفة", "Certificates": "الشهادات", "Contact": "التواصل",
     "GitHub Highlights": "أبرز أعمال GitHub", "Achievements & Badges": "الإنجازات والشارات", "Growth Hub": "مركز التطور", "Knowledge Base": "قاعدة المعرفة",
     "Dashboard": "لوحة التحكم", "Dashboard Overview": "نظرة عامة على اللوحة", "Manage Your Portfolio": "إدارة ملفك الشخصي", "Portfolio Owner": "مالك الملف الشخصي",
-    "OWNER DASHBOARD": "لوحة تحكم المالك", "PORTFOLIO ANALYTICS": "تحليلات الملف الشخصي", "PORTFOLIO COMPLETION": "اكتمال الملف الشخصي",
+    "Owner dashboard": "لوحة تحكم المالك", "Portfolio analytics": "تحليلات الملف الشخصي", "Portfolio completion": "اكتمال الملف الشخصي",
     "Portfolio Views": "مشاهدات الملف الشخصي", "Project Views": "مشاهدات المشاريع", "Learning Post Views": "مشاهدات منشورات التعلم",
     "Most Viewed Project": "المشروع الأكثر مشاهدة", "See what gets attention.": "اعرف ما يجذب الاهتمام.",
     "Quick Actions": "إجراءات سريعة", "Edit Profile": "تعديل الملف الشخصي", "Share Portfolio": "مشاركة الملف الشخصي",
@@ -7700,10 +7880,10 @@
     "All": "الكل", "Name": "الاسم", "Email": "البريد الإلكتروني", "Message": "الرسالة", "Subject": "الموضوع", "Send Message": "إرسال الرسالة",
     "Login": "تسجيل الدخول", "Logout": "تسجيل الخروج", "Profile": "الملف الشخصي", "Specialty": "التخصص", "Tech Stack": "التقنيات",
     "Socials": "روابط التواصل", "🌐 Socials": "🌐 روابط التواصل", "💻 Tech Stack": "💻 التقنيات",
-    "Featured Projects": "مشاريع مميزة", "GitHub": "GitHub", "OPEN SOURCE": "المصدر المفتوح", "REPOSITORIES": "المستودعات",
-    "ACTIVE LEARNING PATH": "مسار التعلم الحالي", "ACADEMIC JOURNEY": "المسيرة الأكاديمية", "MILESTONES": "المحطات",
-    "CONTINUOUS GROWTH": "التطور المستمر", "PERSONAL WIKI": "دليل المعرفة", "RECOMMENDATIONS": "التوصيات",
-    "TIL — TODAY I LEARNED": "ما تعلمته اليوم", "LIVE": "مباشر", "Activity": "النشاط", "ABOUT ME": "نبذة عني", "Let's Connect": "لنتواصل",
+    "Featured Projects": "مشاريع مميزة", "GitHub": "GitHub", "Open source": "المصدر المفتوح", "Repositories": "المستودعات",
+    "Active learning path": "مسار التعلم الحالي", "Academic journey": "المسيرة الأكاديمية", "Milestones": "المحطات",
+    "Continuous growth": "التطور المستمر", "Personal wiki": "دليل المعرفة", "Recommendations": "التوصيات",
+    "TIL — TODAY I LEARNED": "ما تعلمته اليوم", "LIVE": "مباشر", "Activity": "النشاط", "About me": "نبذة عني", "Let's Connect": "لنتواصل",
     "Build a complete story.": "ابنِ قصة متكاملة.", "Courses, certifications and achievements": "الدورات والشهادات والإنجازات",
     "Completed, current and upcoming learning steps.": "خطوات التعلم المكتملة والحالية والقادمة.",
     "Books, channels and websites worth sharing.": "كتب وقنوات ومواقع تستحق المشاركة.",
@@ -7727,12 +7907,12 @@
     "+ Add Badge": "+ إضافة شارة", "+ Add Testimonial": "+ إضافة توصية", "+ Add Certificate": "+ إضافة شهادة",
     "↓ Download Contact Card": "↓ تنزيل بطاقة التواصل", "↓ Download Resume": "↓ تنزيل السيرة الذاتية",
     "Resume Studio": "استوديو السيرة الذاتية", "▤ Resume Studio": "▤ استوديو السيرة الذاتية",
-    "FIRST-TIME SETUP": "الإعداد الأولي", "Create Your Portfolio": "أنشئ ملفك الشخصي", "Choose your public identity. You can edit the rest later from your dashboard.": "اختر هويتك العامة. يمكنك تعديل الباقي لاحقاً من لوحة التحكم.",
+    "First-time setup": "الإعداد الأولي", "Create Your Portfolio": "أنشئ ملفك الشخصي", "Choose your public identity. You can edit the rest later from your dashboard.": "اختر هويتك العامة. يمكنك تعديل الباقي لاحقاً من لوحة التحكم.",
     "Username": "اسم المستخدم", "Display Name": "الاسم الظاهر", "Profile Picture": "صورة الملف الشخصي",
     "Short Bio": "نبذة قصيرة", "Choose your specialty": "اختر تخصصك", "Choose Your Tech Stack": "اختر تقنياتك",
     "Search technologies": "ابحث عن التقنيات", "Select the technologies you want to show from day one.": "اختر التقنيات التي تريد عرضها منذ البداية.",
     "GitHub Link": "رابط GitHub", "LinkedIn Link": "رابط LinkedIn", "Open Dashboard": "فتح لوحة التحكم",
-    "LIVE PORTFOLIO PREVIEW": "معاينة الملف الشخصي", "Your Name": "اسمك", "Your specialty": "تخصصك",
+    "Your Name": "اسمك", "Your specialty": "تخصصك",
     "Your short bio will appear here as you type.": "ستظهر نبذتك القصيرة هنا أثناء الكتابة.",
     "Preview only — nothing is saved until you finish onboarding.": "هذه معاينة فقط، ولن يُحفظ شيء حتى تنهي الإعداد.",
     "Optional. PNG, JPG or WebP up to 2 MB.": "اختياري. PNG أو JPG أو WebP حتى 2 ميغابايت.",
@@ -7791,7 +7971,7 @@
     "Contact & visibility": "التواصل والظهور", "Include profile photo": "إضافة صورة الملف الشخصي", "Include public email": "إضافة البريد العام",
     "GitHub contact link": "رابط GitHub للتواصل", "LinkedIn contact link": "رابط LinkedIn للتواصل",
     "Review & ATS check": "المراجعة وفحص ATS", "Job description": "الوصف الوظيفي", "Analyze keyword match": "تحليل تطابق الكلمات المفتاحية",
-    "Back": "رجوع", "Next": "التالي", "Preview ↓": "المعاينة ↓", "LIVE A4 PREVIEW": "معاينة A4 مباشرة",
+    "Back": "رجوع", "Next": "التالي", "Preview ↓": "المعاينة ↓", "Live A4 preview": "معاينة A4 مباشرة",
     "Reset changes": "إعادة ضبط التغييرات", "Saved": "تم الحفظ", "Export PDF": "تصدير PDF",
     "Choose a polished ATS or Modern presentation.": "اختر عرضاً احترافياً من نمط ATS أو Modern.",
     "Choose a visual style without changing your content or layout.": "اختر نمطاً بصرياً دون تغيير المحتوى أو التخطيط.",
@@ -7828,7 +8008,54 @@
     "Switch language": "تغيير اللغة", "Edit": "تعديل",
     "Cybersecurity": "الأمن السيبراني", "Frontend": "الواجهات", "Backend": "الخلفية", "Full Stack": "التطوير الشامل",
     "Mobile": "تطبيقات الجوال", "Data & AI": "البيانات والذكاء الاصطناعي", "DevOps & Cloud": "ديف أوبس والسحابة",
-    "Linux & Networking": "لينكس والشبكات", "Programming": "البرمجة", "Web Development": "تطوير الويب", "Other": "أخرى"
+    "Linux & Networking": "لينكس والشبكات", "Programming": "البرمجة", "Web Development": "تطوير الويب", "Other": "أخرى",
+    // Added with the Gather completion pass (2026-12-19): titles set from JS, hints, Resume Studio labels.
+    "Add Lab": "إضافة مختبر", "Edit Lab": "تعديل المختبر",
+    "Edit Project": "تعديل المشروع", "Add Monthly Goal": "إضافة هدف شهري",
+    "Add Resource": "إضافة مورد", "Add Roadmap Step": "إضافة خطوة في خارطة التعلم",
+    "Add Item": "إضافة عنصر", "Edit Growth Item": "تعديل عنصر التطور",
+    "Add Education": "إضافة مؤهل", "Edit Education": "تعديل المؤهل",
+    "Add Badge": "إضافة شارة", "Edit Badge": "تعديل الشارة",
+    "Add Testimonial": "إضافة توصية", "Edit Testimonial": "تعديل التوصية",
+    "Edit Knowledge Topic": "تعديل موضوع المعرفة", "Edit Learning Focus": "تعديل مجال التعلم",
+    "Edit Learning Post": "تعديل منشور التعلم", "Maximum 1000 characters.": "الحد الأقصى 1000 حرف.",
+    "Optional for roadmap steps and goals.": "اختياري لخطوات خارطة التعلم والأهداف.", "Items": "العناصر",
+    "Write one item per line.": "اكتب عنصرًا واحدًا في كل سطر.", "Start Date": "تاريخ البدء",
+    "Icon": "الأيقونة", "Bachelor's": "بكالوريوس",
+    "Computer Science": "علوم الحاسب", "Third year": "السنة الثالثة",
+    "Command Line 101\nFiles & Permissions\nKali Linux": "أساسيات سطر الأوامر\nالملفات والصلاحيات\nKali Linux", "example: ahmed_dev": "مثال: ahmed_dev",
+    "Ahmed Ali": "أحمد علي", "Developer": "مطوّر",
+    "Password": "كلمة المرور", "Choose at least one technology.": "اختر تقنية واحدة على الأقل.",
+    "Choose at least one technology for your Tech Stack.": "اختر تقنية واحدة على الأقل لقائمة تقنياتك.", "Languages": "لغات البرمجة",
+    "Databases": "قواعد البيانات", "Cloud & Tools": "السحابة والأدوات",
+    "Your Tech Stack": "تقنياتك", "Welcome Back": "مرحبًا بعودتك",
+    "Login to manage your developer portfolio.": "سجّل الدخول لإدارة ملفك الشخصي للمطوّر.", "Learning Roadmap": "خارطة التعلم",
+    "Monthly Goals": "الأهداف الشهرية", "Achievements": "الإنجازات",
+    "Build. Learn. Share. Grow.": "ابنِ. تعلّم. شارك. انمُ.", "Courses, certifications and achievements collected during my learning journey.": "دورات وشهادات وإنجازات جمعتها خلال رحلة التعلم.",
+    "Add your first certificate using the button above.": "أضف شهادتك الأولى باستخدام الزر أعلاه.", "Leave this field empty": "اترك هذا الحقل فارغًا",
+    "Preparing portfolio data…": "جارٍ تجهيز بيانات الملف الشخصي…", "Profile created": "تم إنشاء الملف الشخصي",
+    "Bio added": "تمت إضافة النبذة", "Tech Stack added": "تمت إضافة التقنيات",
+    "GitHub connected": "تم ربط GitHub", "Add profile picture": "أضف صورة الملف الشخصي",
+    "Add your first project": "أضف مشروعك الأول", "Add certificate": "أضف شهادة",
+    "Add Learning Log post": "أضف منشورًا في سجل التعلم", "✎ Edit Profile": "✎ تعديل الملف الشخصي",
+    "Add your GitHub username from Edit Profile to show repositories automatically.": "أضف اسم مستخدم GitHub من تعديل الملف الشخصي لعرض مستودعاتك تلقائيًا.", "Platform Admin · Portfolio Owner": "مسؤول المنصة · مالك الملف الشخصي",
+    "PNG, JPG or WebP. Maximum 2 MB.": "PNG أو JPG أو WebP. الحد الأقصى 2 ميغابايت.", "Discord Invite": "دعوة Discord",
+    "Featured Link": "الرابط المميز", "The selected link appears as a highlighted button.": "يظهر الرابط المختار كزر بارز.",
+    "Portfolio Theme": "سمة الملف الشخصي", "Minimal": "بسيط",
+    "Modern": "عصري", "Purple": "بنفسجي",
+    "Live Preview": "معاينة مباشرة", "Close": "إغلاق",
+    "Deviloq account": "حساب Deviloq", "Deviloq admin": "إدارة Deviloq",
+    "Deviloq notifications": "إشعارات Deviloq", "Deviloq Resume Studio": "استوديو السيرة الذاتية من Deviloq",
+    "Delete Account Permanently": "حذف الحساب نهائيًا", "This permanently removes your public portfolio, all content, certificates, profile image, and login account. It cannot be undone.": "يحذف هذا ملفك الشخصي العام وكل المحتوى والشهادات وصورة الملف الشخصي وحساب الدخول نهائيًا. لا يمكن التراجع عن ذلك.",
+    "Current Password": "كلمة المرور الحالية", "Live A4": "معاينة A4 مباشرة",
+    "Step 1": "الخطوة 1", "Step 2": "الخطوة 2",
+    "Step 3": "الخطوة 3", "Step 4": "الخطوة 4",
+    "Step 5": "الخطوة 5", "Tailor this version without changing your portfolio profile.": "خصّص هذه النسخة دون تغيير ملفك الشخصي.",
+    "Listed first; remaining portfolio skills follow automatically.": "تظهر أولًا، وتليها بقية مهارات ملفك الشخصي تلقائيًا.", "Maximum projects": "الحد الأقصى للمشاريع",
+    "Maximum certificates": "الحد الأقصى للشهادات", "Clean, single column and parser friendly.": "عمود واحد مرتب وسهل القراءة لأنظمة الفرز.",
+    "Professional layout with a subtle accent.": "تخطيط احترافي بلمسة لونية هادئة.", "Modern accent": "لمسة عصرية",
+    "Uses compact spacing and prioritizes your first entries. The preview warns you if the selected content still needs another page.": "يستخدم مسافات مضغوطة ويقدّم أول عناصرك. تنبهك المعاينة إذا كان المحتوى المختار ما زال يحتاج صفحة أخرى.", "Visitors see Download Resume only after you save this preference and your portfolio is public.": "لا يرى الزوار زر تنزيل السيرة الذاتية إلا بعد حفظ هذا التفضيل وأن يكون ملفك الشخصي عامًا.",
+    "Planned": "مخطط له", "Done": "منجز", "Completed": "مكتمل", "Current": "حالي", "Book": "كتاب", "Channel": "قناة", "Course": "دورة", "Resource": "مورد", "Practicing": "أتدرّب", "Building": "أبني", "Reviewing": "أراجع", "No featured link": "بدون رابط مميز", "ATS — clean & minimal": "ATS — مرتب وبسيط", "Modern — subtle accent": "عصري — لمسة لونية هادئة", "Teal": "أخضر مزرق", "Blue": "أزرق"
   };
   const staticUiSources = new WeakMap();
   const staticAttributeSources = new WeakMap();
@@ -7930,10 +8157,14 @@
             :
             element.getAttribute("data-en-html");
 
+        // Skip elements that already show this text: rewriting them repaints the
+        // landing headline after scripts run and pushes LCP back.
         if (
           value !== null
           &&
           value !== undefined
+          &&
+          element.innerHTML !== value
         ) {
           element.innerHTML = value;
         }
@@ -8028,9 +8259,13 @@
     });
 
     translateStaticInterface(isArabic);
+    applyTheme(document.documentElement.getAttribute("data-theme") || "gradient", false);
+    const greetingElement = document.getElementById("portfolioGreeting");
+    if (greetingElement?.dataset.name) greetingElement.textContent = portfolioGreetingText(greetingElement.dataset.name);
+    if (isAdmin && currentProfile?.user_id) updatePortfolioCompletion();
     if (isAdmin && currentProfile?.username) {
       document.getElementById("dashboardWelcome").textContent =
-        `${uiText("Manage", "إدارة")} @${currentProfile.username}`;
+        `${uiText("Manage", "إدارة")} \u2066@${currentProfile.username}\u2069`;
     }
     const authStatus = document.getElementById("authMessage");
     if (authStatus?.dataset.englishMessage) {
@@ -8050,6 +8285,7 @@
     if (currentAppView === "portfolio") window.dispatchEvent(new Event("scroll"));
     if (currentAppView === "landing" && !landingTerminalManualMode) startLandingTerminalAnimation();
     if (typeof syncResumeButton === "function" && currentAppView === "portfolio") syncResumeButton();
+    if (typeof refreshResumeWorkspaceLanguage === "function") refreshResumeWorkspaceLanguage();
 
 
     const langButton =
@@ -8309,7 +8545,7 @@
 
       document
         .querySelectorAll(
-          "main > section"
+          "main:not(#landingMain) > section"
         )
         .forEach(
           section => {
@@ -8360,7 +8596,7 @@
 
     document
       .querySelectorAll(
-        "main > section"
+        "main:not(#landingMain) > section"
       )
       .forEach(
         observeRevealElement
@@ -9230,27 +9466,7 @@
     filePath
   ) {
 
-    if (!filePath) {
-      return "";
-    }
-
-
-    const { data } =
-      supabaseClient
-        .storage
-        .from(
-          "portfolio-files"
-        )
-        .getPublicUrl(
-          filePath
-        );
-
-
-    return (
-      data?.publicUrl
-      ||
-      ""
-    );
+    return getStorageFileURL(filePath);
   }
 
 
@@ -9486,11 +9702,14 @@
 
     if (currentProfile.image_path) {
 
-      showProfilePreview(
-        getProfileImageURL(
-          currentProfile.image_path
-        )
-      );
+      const imagePath =
+        currentProfile.image_path;
+
+      requestStorageUrl(imagePath).then(url => {
+        if (url && currentProfile?.image_path === imagePath) {
+          showProfilePreview(url);
+        }
+      });
 
     }
 
@@ -10481,7 +10700,6 @@
             ?
             `
                     <a
-                        href="${link}"
                         target="_blank"
                         rel="noopener noreferrer"
                         class="project-card-link"
@@ -10603,6 +10821,14 @@
 
 
             `;
+
+
+        setSafeUrlAttribute(
+          card,
+          ".project-card-link",
+          "href",
+          link
+        );
 
 
         container.appendChild(
@@ -10922,7 +11148,7 @@
             tags,
 
             link:
-              link || null
+              safeHttpUrl(link) || null
 
           })
           .eq(
@@ -10960,7 +11186,7 @@
             tags,
 
             link:
-              link || null
+              safeHttpUrl(link) || null
 
           });
 
@@ -11453,7 +11679,7 @@
   ) {
 
     const baseURL =
-      buildPortfolioURL(
+      buildPublicPortfolioURL(
         activePortfolioUsername
       );
 
@@ -12176,7 +12402,7 @@
 
           <div class="currently-learning-status">
             ${escapeHTML(
-              item.status || "In Progress"
+              statusText(item.status || "In Progress")
             )}
           </div>
 
@@ -12757,14 +12983,13 @@
             <p>${escapeHTML(item.description || "")}</p>
 
             <span class="growth-status">
-              ${escapeHTML(item.status || "Next")}
+              ${escapeHTML(statusText(item.status || "Next"))}
             </span>
 
             ${
               link
                 ?
                 `<a
-                  href="${link}"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="resource-link"
@@ -12776,6 +13001,14 @@
             }
           </div>
         `;
+
+
+        setSafeUrlAttribute(
+          element,
+          ".resource-link",
+          "href",
+          link
+        );
 
 
         container.appendChild(
@@ -12857,7 +13090,7 @@
           <p>${escapeHTML(item.description || "")}</p>
 
           <span class="growth-status">
-            ${escapeHTML(item.status || "Planned")}
+            ${escapeHTML(statusText(item.status || "Planned"))}
           </span>
         `;
 
@@ -12922,7 +13155,7 @@
           ${growthItemActionsHTML(item)}
 
           <span class="growth-status">
-            ${escapeHTML(item.status || "Resource")}
+            ${escapeHTML(statusText(item.status || "Resource"))}
           </span>
 
           <h4>${escapeHTML(item.title)}</h4>
@@ -12933,7 +13166,6 @@
             link
               ?
               `<a
-                href="${link}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="resource-link"
@@ -12944,6 +13176,14 @@
               ""
           }
         `;
+
+
+        setSafeUrlAttribute(
+          card,
+          ".resource-link",
+          "href",
+          link
+        );
 
 
         container.appendChild(card);
@@ -14132,6 +14372,181 @@
 
 
   /* =========================================
+     STORAGE FILE URLS
+     Files in "portfolio-files" are read through short-lived signed URLs, so
+     the bucket can be private and Storage RLS decides who may read a file
+     (owner, or anyone while the portfolio is public). Until the bucket is
+     switched to private (sql/2026-12-17_storage_private_files.sql), the
+     public URL remains a working fallback.
+  ========================================= */
+
+  const STORAGE_BUCKET = "portfolio-files";
+
+  const STORAGE_URL_TTL_SECONDS = 6 * 60 * 60;
+
+  const storageUrlCache = new Map();
+
+  let storageSignQueue = null;
+
+  let storageSignBatch = null;
+
+
+  function isExternalFileLink(filePath) {
+
+    return /^https?:\/\//i.test(String(filePath || ""));
+  }
+
+
+  function getCachedStorageUrl(filePath) {
+
+    const entry =
+      storageUrlCache.get(filePath);
+
+    return entry && entry.expiresAt > Date.now()
+      ? entry.url
+      : "";
+  }
+
+
+  function getPublicStorageUrl(filePath) {
+
+    if (!supabaseClient) {
+      return "";
+    }
+
+    const { data } =
+      supabaseClient
+        .storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+    return safeHttpUrl(data?.publicUrl || "");
+  }
+
+
+  // Synchronous lookup for code that cannot wait (window.open, CV document):
+  // a cached signed URL when one exists, otherwise the public URL.
+  function getStorageFileURL(filePath) {
+
+    if (!filePath) {
+      return "";
+    }
+
+    if (isExternalFileLink(filePath)) {
+      return safeHttpUrl(filePath);
+    }
+
+    return getCachedStorageUrl(filePath)
+      || getPublicStorageUrl(filePath);
+  }
+
+
+  async function signStorageUrls(paths) {
+
+    if (!paths.length || !supabaseClient) {
+      return;
+    }
+
+    try {
+
+      const { data, error } =
+        await supabaseClient
+          .storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrls(
+            paths,
+            STORAGE_URL_TTL_SECONDS
+          );
+
+      if (error) {
+        throw error;
+      }
+
+      // Refresh five minutes before the token runs out.
+      const expiresAt =
+        Date.now() + (STORAGE_URL_TTL_SECONDS - 300) * 1000;
+
+      (data || []).forEach(entry => {
+
+        const url =
+          safeHttpUrl(entry?.signedUrl || "");
+
+        if (entry?.path && url && !entry.error) {
+          storageUrlCache.set(entry.path, { url, expiresAt });
+        }
+      });
+
+    }
+
+    catch (error) {
+
+      console.warn("Storage URL signing failed:", error);
+
+    }
+  }
+
+
+  // Paths requested in the same task are signed with one request.
+  function requestStorageUrl(filePath) {
+
+    if (!filePath) {
+      return Promise.resolve("");
+    }
+
+    if (isExternalFileLink(filePath)) {
+      return Promise.resolve(safeHttpUrl(filePath));
+    }
+
+    const cached =
+      getCachedStorageUrl(filePath);
+
+    if (cached) {
+      return Promise.resolve(cached);
+    }
+
+    if (!storageSignQueue) {
+
+      const queue =
+        new Set();
+
+      storageSignQueue = queue;
+
+      storageSignBatch =
+        new Promise(resolve => {
+          setTimeout(async () => {
+            storageSignQueue = null;
+            await signStorageUrls([...queue]);
+            resolve();
+          }, 0);
+        });
+    }
+
+    storageSignQueue.add(filePath);
+
+    return storageSignBatch.then(
+      () => getCachedStorageUrl(filePath) || getPublicStorageUrl(filePath)
+    );
+  }
+
+
+  function setStorageImage(image, filePath) {
+
+    return requestStorageUrl(filePath).then(url => {
+
+      if (url) {
+        image.src = url;
+      }
+
+      else {
+        image.remove();
+      }
+
+      return url;
+    });
+  }
+
+
+  /* =========================================
      GET FILE URL
   ========================================= */
 
@@ -14139,31 +14554,9 @@
     filePath
   ) {
 
-    if (!filePath) {
-      return "";
-    }
-
     // Existing certificates store a Storage path. Link-only certificates use
     // the same field so they work with the current database schema.
-    if (/^https?:\/\//i.test(filePath)) {
-      return safeHttpUrl(filePath);
-    }
-
-
-    const {
-      data
-    } =
-      supabaseClient
-        .storage
-        .from(
-          "portfolio-files"
-        )
-        .getPublicUrl(
-          filePath
-        );
-
-
-    return safeHttpUrl(data?.publicUrl || "");
+    return getStorageFileURL(filePath);
   }
 
 
@@ -14242,12 +14635,6 @@
           "new-certificate-card";
 
 
-        const fileURL =
-          getCertificateFileURL(
-            certificate.file_path
-          );
-
-
         let previewHTML =
           "";
 
@@ -14266,7 +14653,6 @@
                     <div class="certificate-preview">
 
                         <img
-                            src="${escapeHTML(fileURL)}"
                             alt="Certificate Preview"
                             class="certificate-object-image"
                         >
@@ -14387,6 +14773,23 @@
                 </div>
 
             `;
+
+
+        if (card.querySelector(".certificate-object-image")) {
+          requestStorageUrl(certificate.file_path).then(url =>
+            setSafeUrlAttribute(
+              card,
+              ".certificate-object-image",
+              "src",
+              url
+            )
+          );
+        }
+
+        else {
+          // Warm the cache so "View certificate" can open it synchronously.
+          requestStorageUrl(certificate.file_path);
+        }
 
 
         container.appendChild(
@@ -15596,6 +15999,67 @@
   }
 
 
+  // Messages go to the owner of the portfolio being viewed, through the
+  // send_portfolio_message RPC (sql/2026-12-17_portfolio_contact_messages.sql).
+  // Until that migration is applied the RPC does not exist (PGRST202) and the
+  // previous Edge Function is used, so visitors see no change in the meantime.
+  async function deliverPortfolioContactMessage(contactData) {
+
+    const ownerId =
+      activePortfolioUserId;
+
+    if (!ownerId) {
+      throw new Error("CONTACT_OWNER_MISSING");
+    }
+
+    const { error } =
+      await supabaseClient.rpc(
+        "send_portfolio_message",
+        {
+          p_owner_id: ownerId,
+          p_name: contactData.name,
+          p_email: contactData.email,
+          p_subject: contactData.subject,
+          p_message: contactData.message
+        }
+      );
+
+    if (!error) {
+      return;
+    }
+
+    if (error.code !== "PGRST202") {
+      throw new Error(
+        /RATE_LIMITED/.test(error.message || "")
+          ? "RATE_LIMITED"
+          : "CONTACT_REQUEST_FAILED"
+      );
+    }
+
+    const { data, error: legacyError } =
+      await supabaseClient.functions.invoke(
+        "send-contact-email",
+        {
+          body: {
+            ...contactData,
+            ownerId,
+            ownerUsername: activePortfolioUsername || ""
+          }
+        }
+      );
+
+    if (
+      legacyError
+      ||
+      data?.success === false
+      ||
+      data?.error
+    ) {
+      throw new Error("CONTACT_REQUEST_FAILED");
+    }
+  }
+
+
   function validateContactMessage(
     contactData
   ) {
@@ -15847,27 +16311,9 @@
 
     try {
 
-      const { data, error } =
-        await supabaseClient.functions
-          .invoke(
-            "send-contact-email",
-            {
-              body: contactData
-            }
-          );
-
-
-      if (
-        error
-        ||
-        data?.success === false
-        ||
-        data?.error
-      ) {
-        throw new Error(
-          "CONTACT_REQUEST_FAILED"
-        );
-      }
+      await deliverPortfolioContactMessage(
+        contactData
+      );
 
 
       rememberContactSent();
@@ -15885,7 +16331,7 @@
 
     }
 
-    catch {
+    catch (error) {
 
       console.error(
         "Contact form request failed."
@@ -15893,11 +16339,16 @@
 
 
       setMessage(
-        sendIsArabic
-          ?
-          "تعذر إرسال الرسالة. حاول مجددًا."
-          :
-          "Could not send message. Please try again."
+        error?.message === "RATE_LIMITED"
+          ? uiText(
+            "Too many messages were sent to this portfolio. Please try again later.",
+            "أُرسل عدد كبير من الرسائل إلى هذا البورتفوليو. حاول لاحقًا."
+          )
+          : sendIsArabic
+            ?
+            "تعذر إرسال الرسالة. حاول مجددًا."
+            :
+            "Could not send message. Please try again."
       );
 
     }
@@ -16032,6 +16483,7 @@
       }
 
       await supabaseClient.auth.signOut({ scope: "local" });
+      if (currentUser?.id && typeof removeResumeDraft === "function") removeResumeDraft(currentUser.id);
       currentUser = null;
       signedInProfile = null;
       activePortfolioUserId = null;

@@ -216,32 +216,8 @@
     }
 
     body {
-      font-family: "Inter", "IBM Plex Sans Arabic", Arial, sans-serif;
+      font-family: "Recursive", "IBM Plex Sans Arabic", Arial, sans-serif;
       background-color: var(--background);
-      background-image:
-        linear-gradient(
-          var(--grid-line) 1px,
-          transparent 1px
-        ),
-        linear-gradient(
-          90deg,
-          var(--grid-line) 1px,
-          transparent 1px
-        ),
-        var(--page-gradient);
-      background-size:
-        48px 48px,
-        48px 48px,
-        cover;
-      background-position:
-        0 0,
-        0 0,
-        center;
-      background-repeat:
-        repeat,
-        repeat,
-        no-repeat;
-      background-attachment: fixed;
       color: var(--text);
 
       transition:
@@ -399,7 +375,6 @@
     }
 
     .platform-header-actions,
-    .landing-actions,
     .dashboard-actions,
     .auth-tabs {
       display: flex;
@@ -452,50 +427,12 @@
       color: var(--on-accent);
     }
 
-    .landing-hero {
-      min-height: 620px;
-
-      display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
-      align-items: center;
-
-      gap: 60px;
-    }
-
     .landing-kicker {
       color: var(--green);
 
       font-family: monospace;
       font-size: 13px;
       letter-spacing: 1.2px;
-    }
-
-    .landing-copy h1 {
-      max-width: 760px;
-
-      margin-top: 15px;
-
-      font-size: clamp(42px, 7vw, 78px);
-      line-height: 1.02;
-    }
-
-    .landing-copy h1 span {
-      color: var(--green);
-    }
-
-    .landing-tagline {
-      max-width: 680px;
-
-      margin-top: 24px;
-
-      color: var(--muted);
-
-      font-size: 19px;
-      line-height: 1.8;
-    }
-
-    .landing-actions {
-      margin-top: 32px;
     }
 
     .landing-terminal {
@@ -507,43 +444,6 @@
       background: color-mix(in srgb, var(--card) 90%, transparent);
 
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.32);
-    }
-
-    .landing-terminal-bar {
-      display: flex;
-      align-items: center;
-
-      gap: 8px;
-
-      padding: 14px 18px;
-
-      border-bottom: 1px solid var(--border);
-
-      background: var(--card2);
-    }
-
-    .landing-terminal-dot {
-      width: 9px;
-      height: 9px;
-
-      border-radius: 50%;
-
-      background: var(--green);
-    }
-
-    .landing-terminal-dot:nth-child(2) {
-      background: var(--blue);
-    }
-
-    .landing-terminal-dot:nth-child(3) {
-      background: var(--accent-hover);
-    }
-
-    .landing-terminal-body {
-      padding: 28px;
-
-      font-family: monospace;
-      line-height: 2;
     }
 
     .terminal-prompt {
@@ -1000,14 +900,6 @@
       background: color-mix(in srgb, var(--card) 94%, transparent);
     }
 
-    .dashboard-bar-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      gap: 18px;
-    }
-
     .dashboard-bar h2 {
       font-size: 21px;
     }
@@ -1018,36 +910,6 @@
       color: var(--muted);
 
       font-size: 13px;
-    }
-
-    .dashboard-shortcuts {
-      display: flex;
-      flex-wrap: wrap;
-
-      gap: 8px;
-
-      margin-top: 18px;
-      padding-top: 16px;
-
-      border-top: 1px solid var(--border);
-    }
-
-    .dashboard-shortcuts a {
-      padding: 7px 10px;
-
-      border-radius: 999px;
-
-      background: var(--chip);
-
-      color: var(--blue);
-
-      font-family: monospace;
-      font-size: 11px;
-      text-decoration: none;
-    }
-
-    .dashboard-shortcuts a:hover {
-      color: var(--green);
     }
 
     .layout-manager {
@@ -4112,18 +3974,6 @@
 
     @media(max-width: 800px) {
 
-      .landing-hero {
-        min-height: auto;
-
-        grid-template-columns: 1fr;
-
-        padding: 80px 0;
-      }
-
-      .landing-copy h1 {
-        font-size: 44px;
-      }
-
       .platform-features {
         grid-template-columns: 1fr;
       }
@@ -4152,11 +4002,6 @@
 
       .dashboard-bar {
         width: 92%;
-      }
-
-      .dashboard-bar-top {
-        align-items: flex-start;
-        flex-direction: column;
       }
 
       nav {
@@ -4625,118 +4470,15 @@
       box-shadow: 0 7px 20px color-mix(in srgb, var(--accent-hover) 22%, transparent);
     }
 
-    .landing-hero {
-      position: relative;
-      isolation: isolate;
-      min-height: 0;
-      grid-template-columns: minmax(0, 1.08fr) minmax(380px, .92fr);
-      gap: clamp(36px, 5vw, 72px);
-      padding: clamp(56px, 6vw, 86px) 0 var(--space-16);
-    }
-
-    .landing-copy,
     .landing-terminal-stage {
       position: relative;
       z-index: 3;
-    }
-
-    .landing-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 15px;
-      border: 1px solid color-mix(in srgb, var(--blue) 38%, var(--border));
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--card) 88%, transparent);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0;
-      text-decoration: none;
-      transition: border-color .22s ease, color .22s ease, transform .22s ease;
-    }
-
-    .landing-badge:hover {
-      border-color: var(--green);
-      color: var(--text);
-      transform: translateY(-1px);
-    }
-
-    .landing-badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: none;
-    }
-
-    .landing-login-link {
-      padding: 0;
-      border: none;
-      background: transparent;
-      color: var(--green);
-      font: inherit;
-      font-size: 12px;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .landing-login-link:hover {
-      color: var(--blue);
-    }
-
-    .landing-notes-dot {
-      color: var(--border);
-    }
-
-    .landing-copy h1 {
-      max-width: 780px;
-      margin-top: 18px;
-      font-size: clamp(44px, 5.25vw, 72px);
-      line-height: 1.06;
-      letter-spacing: -0.045em;
-      text-wrap: balance;
-    }
-
-    .landing-gradient-title {
-      display: block;
-      padding-bottom: .08em;
-      background: linear-gradient(105deg, var(--green), var(--blue));
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent !important;
-      -webkit-text-fill-color: transparent;
-      animation: none;
     }
 
     @keyframes landingGradientShift {
       0%, 100% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
     }
-
-    .landing-build-line {
-      margin-top: 22px;
-      color: var(--text);
-      font-family: monospace;
-      font-size: clamp(14px, 1.5vw, 18px);
-      font-weight: bold;
-      letter-spacing: .08em;
-    }
-
-    .landing-build-line::before {
-      content: "//";
-      margin-right: 9px;
-      color: var(--green);
-    }
-
-    .landing-tagline {
-      max-width: 620px;
-      margin-top: 22px;
-      font-size: clamp(16px, 1.4vw, 18px);
-      line-height: 1.65;
-    }
-
-    .landing-actions { margin-top: var(--space-8); }
 
     .landing-terminal-stage { perspective: none; }
 
@@ -4778,42 +4520,6 @@
       background: linear-gradient(115deg, rgba(255,255,255,.035), transparent 28%);
     }
 
-    .landing-terminal-bar {
-      min-height: 50px;
-      padding: 14px 18px;
-      background: color-mix(in srgb, var(--card2) 86%, transparent);
-    }
-
-    .landing-terminal-title {
-      margin-left: 8px;
-      color: var(--muted);
-      font-family: monospace;
-      font-size: 11px;
-    }
-
-    .landing-terminal-body {
-      min-height: 270px;
-      padding: 26px;
-      font-size: 13px;
-      line-height: 1.9;
-    }
-
-    .landing-terminal-command-line {
-      min-height: 29px;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .landing-terminal-cursor {
-      display: inline-block;
-      width: 8px;
-      height: 1.05em;
-      margin-left: 4px;
-      vertical-align: -.14em;
-      background: var(--green);
-      animation: landingCursorBlink .9s steps(1) infinite;
-    }
-
     @keyframes landingCursorBlink { 50% { opacity: 0; } }
 
     .landing-terminal-output-line {
@@ -4832,45 +4538,6 @@
     .landing-terminal-output-line.is-url {
       margin-top: 8px;
       color: var(--blue);
-    }
-
-    .landing-glow {
-      position: absolute;
-      z-index: -1;
-      border-radius: 50%;
-      pointer-events: none;
-      filter: blur(75px);
-      opacity: .2;
-      will-change: transform;
-    }
-
-    .landing-glow-one {
-      top: 12%;
-      left: -12%;
-      width: 360px;
-      height: 360px;
-      background: var(--accent-strong);
-      animation: landingBlobOne 19s ease-in-out infinite alternate;
-    }
-
-    .landing-glow-two {
-      top: 8%;
-      right: -6%;
-      width: 420px;
-      height: 420px;
-      background: var(--blue);
-      opacity: .15;
-      animation: landingBlobTwo 23s ease-in-out infinite alternate;
-    }
-
-    .landing-glow-three {
-      right: 22%;
-      bottom: 2%;
-      width: 300px;
-      height: 300px;
-      background: var(--green);
-      opacity: .1;
-      animation: landingBlobThree 27s ease-in-out infinite alternate;
     }
 
     @keyframes landingBlobOne {
@@ -5217,31 +4884,6 @@
       box-shadow: 0 10px 30px color-mix(in srgb, var(--accent-strong) 19%, transparent);
     }
 
-    .landing-glow {
-      filter: blur(110px);
-      opacity: .16;
-      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--green) 68%, transparent) 0%, color-mix(in srgb, var(--blue) 24%, transparent) 44%, transparent 75%);
-    }
-
-    .landing-glow-one {
-      width: 520px;
-      height: 410px;
-      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--green) 66%, transparent) 0%, color-mix(in srgb, var(--accent-strong) 24%, transparent) 46%, transparent 76%);
-    }
-
-    .landing-glow-two {
-      width: 570px;
-      height: 430px;
-      opacity: .13;
-      background: radial-gradient(ellipse at center, color-mix(in srgb, var(--blue) 64%, transparent) 0%, color-mix(in srgb, var(--green) 22%, transparent) 45%, transparent 76%);
-    }
-
-    .landing-glow-three {
-      width: 430px;
-      height: 330px;
-      opacity: .08;
-    }
-
     .centered-heading {
       margin-right: auto;
       margin-left: auto;
@@ -5581,59 +5223,6 @@
       font-size: 10px;
     }
 
-    .dashboard-insights-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-      gap: 16px;
-      margin: 24px 0;
-    }
-
-    .dashboard-insight-card {
-      padding: 22px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: color-mix(in srgb, var(--card2) 76%, transparent);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.035);
-    }
-
-    .dashboard-insight-heading {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 15px;
-    }
-
-    .dashboard-insight-heading span {
-      color: var(--green);
-      font-family: monospace;
-      font-size: 10px;
-      letter-spacing: .12em;
-    }
-
-    .dashboard-insight-heading h3 { margin-top: 7px; font-size: 17px; }
-    .dashboard-insight-heading > strong { color: var(--green); font-family: monospace; font-size: 26px; }
-
-    .completion-progress {
-      height: 9px;
-      margin-top: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--background);
-    }
-
-    .completion-progress span {
-      display: block;
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--green), var(--blue));
-      box-shadow: 0 0 18px color-mix(in srgb, var(--green) 35%, transparent);
-      transition: width .55s ease;
-    }
-
-    .completion-card > p { margin-top: 10px; color: var(--muted); font-size: 11px; }
-
     .completion-checklist {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5652,46 +5241,6 @@
     .completion-check-item.done { color: var(--text); }
     .completion-check-item b { color: var(--muted); font-family: monospace; }
     .completion-check-item.done b { color: var(--green); }
-
-    .analytics-live-dot {
-      padding: 4px 7px;
-      border: 1px solid color-mix(in srgb, var(--green) 50%, var(--border));
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--green) 10%, transparent);
-    }
-
-    .analytics-stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 20px;
-    }
-
-    .analytics-stat-grid > div {
-      min-width: 0;
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--card) 72%, transparent);
-    }
-
-    .analytics-stat-grid strong { display: block; color: var(--text); font-family: monospace; font-size: 21px; }
-    .analytics-stat-grid span { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; line-height: 1.4; }
-
-    .analytics-most-viewed {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 15px;
-      margin-top: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: color-mix(in srgb, var(--card) 72%, transparent);
-    }
-
-    .analytics-most-viewed span { color: var(--muted); font-size: 10px; }
-    .analytics-most-viewed strong { overflow: hidden; font-size: 11px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
     .analytics-migration-note { margin-top: 10px; color: var(--muted); font-size: 10px; }
 
     .portfolio-theme-picker {
@@ -5745,8 +5294,6 @@
     #portfolioView {
       min-height: 100vh;
       background-color: var(--background);
-      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px), var(--page-gradient);
-      background-size: 34px 34px, 34px 34px, cover;
     }
 
     #portfolioView[data-portfolio-theme="minimal"] {
@@ -5861,12 +5408,6 @@
     }
 
     @media (max-width: 1050px) {
-      .landing-hero {
-        grid-template-columns: minmax(0, 1fr) minmax(370px, .85fr);
-        gap: 38px;
-      }
-
-      .landing-copy h1 { font-size: clamp(48px, 7vw, 70px); }
       .platform-features { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .user-search-results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .featured-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5874,7 +5415,6 @@
       .user-search-box { grid-column: 1 / -1; }
       .onboarding-builder-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); }
       .portfolio-theme-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .dashboard-insights-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 800px) {
@@ -5882,18 +5422,6 @@
 
       #landingView .platform-logo { font-size: 16px; }
       #landingView .platform-logo img { width: 30px; height: 30px; }
-
-      .landing-hero {
-        min-height: auto;
-        grid-template-columns: 1fr;
-        gap: 54px;
-        padding: 84px 0 76px;
-      }
-
-      .landing-copy h1 {
-        font-size: clamp(44px, 13vw, 66px);
-        letter-spacing: -2.4px;
-      }
 
       .landing-terminal { transform: none; }
       .floating-code { display: none; }
@@ -5922,18 +5450,8 @@
       }
 
       .landing-kicker { font-size: 11px; }
-      .landing-copy h1 { font-size: clamp(42px, 13vw, 56px); }
-      .landing-build-line { font-size: 13px; }
-      .landing-actions { align-items: stretch; }
       .landing-actions .platform-button { flex: 1 1 100%; }
       .landing-terminal { min-height: 345px; }
-      .landing-terminal-title { display: none; }
-      .landing-terminal-body {
-        min-height: 292px;
-        padding: 24px 18px;
-        overflow-x: auto;
-        font-size: 11px;
-      }
       .landing-tech-chip {
         min-height: 39px;
         padding: 8px 11px;
@@ -5952,8 +5470,7 @@
       .directory-filter-chip { flex: 0 0 auto; }
       .onboarding-screen .platform-card.wide { padding: 22px 16px; }
       .onboarding-preview-body { min-height: 360px; padding: 22px; }
-      .completion-checklist,
-      .analytics-stat-grid { grid-template-columns: 1fr; }
+      .completion-checklist { grid-template-columns: 1fr; }
       .portfolio-theme-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .share-url-row { grid-template-columns: 1fr; }
       .share-url-row .platform-button { width: 100%; }
@@ -5963,11 +5480,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .landing-gradient-title { animation: none; }
-      .landing-glow,
-      .floating-code,
-      .landing-terminal-cursor { animation: none; }
-      .completion-progress span { transition: none; }
+      .floating-code { animation: none; }
 
       .tech-marquee {
         overflow: visible;
@@ -5995,53 +5508,15 @@
     }
 
     /* Landing editorial refresh — scoped to the platform home. */
-    #landingView .landing-hero-notes { display:flex; flex-wrap:wrap; gap:12px 20px; margin-top:24px; color:var(--muted); font-size:11px; line-height:1.7; }
-    #landingView .landing-hero-notes a { color:var(--green); text-decoration:none; }
     #landingView .landing-studio { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(32px,7vw,100px); align-items:center; padding:70px 0 110px; scroll-margin-top:30px; }
-    #landingView .landing-studio-copy h2,
     #landingView .landing-final-cta h2 { margin:20px 0; font-size:clamp(32px,4.2vw,58px); line-height:1.12; letter-spacing:-1.8px; }
-    #landingView .landing-studio-copy h2 span,
     #landingView .landing-final-cta h2 span { color:var(--green); }
-    #landingView .landing-studio-copy > p { max-width:470px; color:var(--muted); font-size:15px; line-height:1.9; }
-    #landingView .landing-studio-benefits { list-style:none; padding:0; margin:30px 0; display:grid; gap:22px; }
-    #landingView .landing-studio-benefits li { display:flex; gap:16px; align-items:flex-start; }
-    #landingView .landing-studio-benefits li > span { font:11px monospace; color:var(--green); padding-top:4px; }
-    #landingView .landing-studio-benefits strong { font-size:14px; }
-    #landingView .landing-studio-benefits p { color:var(--muted); font-size:12px; line-height:1.7; margin-top:5px; }
     #landingView .landing-studio-demo { --studio-accent:#6ee7b7; min-width:0; border:1px solid var(--border); border-radius:20px; padding:20px; background:color-mix(in srgb,var(--card) 94%,transparent); box-shadow:0 24px 70px #0003; }
     #landingView .landing-studio-demo[data-preview-tone="blue"] { --studio-accent:#7dbbff; }
     #landingView .landing-studio-demo[data-preview-tone="purple"] { --studio-accent:#c4a0ff; }
-    #landingView .landing-studio-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px; font:10px monospace; letter-spacing:.08em; color:var(--muted); }
-    #landingView .studio-status-dot { display:inline-block; width:6px; height:6px; background:var(--green); border-radius:50%; margin-right:7px; vertical-align:middle; }
-    #landingView .studio-demo-label { border:1px solid var(--border); border-radius:5px; padding:4px 7px; }
     #landingView .landing-studio-window { border:1px solid color-mix(in srgb,var(--studio-accent) 28%,transparent); background:color-mix(in srgb,var(--card) 97%,var(--studio-accent)); border-radius:12px; padding:24px; }
-    #landingView .studio-window-path { display:flex; justify-content:space-between; gap:12px; color:var(--studio-accent); padding-bottom:20px; font:11px monospace; overflow-wrap:anywhere; }
-    #landingView .studio-profile-heading { display:flex; gap:13px; align-items:center; margin:8px 0 18px; }
-    #landingView .studio-avatar { display:grid; place-items:center; flex:0 0 46px; height:46px; border:1px solid color-mix(in srgb,var(--studio-accent) 35%,transparent); border-radius:13px; color:var(--studio-accent); background:color-mix(in srgb,var(--studio-accent) 9%,transparent); font:bold 17px monospace; }
-    #landingView .studio-profile-heading h3 { font-size:19px; letter-spacing:-.5px; }
-    #landingView .studio-profile-heading p { color:var(--muted); font-size:10px; margin-top:6px; line-height:1.6; }
-    #landingView .studio-profile-bio { color:var(--muted); font-size:12px; line-height:1.85; }
-    #landingView .studio-tech-pills { display:flex; flex-wrap:wrap; gap:7px; margin:17px 0 22px; }
-    #landingView .studio-tech-pills span { padding:5px 8px; border:1px solid color-mix(in srgb,var(--studio-accent) 24%,transparent); border-radius:5px; color:var(--studio-accent); font:10px monospace; }
-    #landingView .studio-project { padding:18px; border:1px solid var(--border); border-radius:9px; background:color-mix(in srgb,var(--studio-accent) 4%,transparent); }
-    #landingView .studio-mini-label { display:flex; justify-content:space-between; color:var(--studio-accent); font:9px monospace; letter-spacing:.06em; margin-bottom:15px; }
-    #landingView .studio-project h4 { font-size:14px; }
-    #landingView .studio-project p { color:var(--muted); font-size:11px; margin-top:7px; line-height:1.6; }
-    #landingView .studio-code-lines { display:grid; gap:7px; margin-top:20px; }
-    #landingView .studio-code-lines i { height:4px; width:80%; border-radius:4px; background:color-mix(in srgb,var(--studio-accent) 22%,transparent); }
-    #landingView .studio-code-lines i:nth-child(2) { width:55%; opacity:.65; }
-    #landingView .studio-code-lines i:nth-child(3) { width:68%; opacity:.4; }
-    #landingView .studio-note { display:flex; gap:10px; align-items:center; border-top:1px solid var(--border); margin-top:19px; padding-top:17px; color:var(--studio-accent); }
-    #landingView .studio-note strong { color:var(--text); font-size:11px; }
-    #landingView .studio-note p { color:var(--muted); font-size:10px; line-height:1.6; margin-top:4px; }
-    #landingView .studio-note-tag { margin-left:auto; font:9px monospace; }
-    #landingView .studio-palette { display:flex; align-items:center; gap:9px; padding-top:19px; }
-    #landingView .studio-palette > span { flex:1; color:var(--muted); font-size:11px; }
     #landingView .studio-swatch { width:30px; height:30px; padding:5px; border:1px solid transparent; border-radius:50%; background:transparent; cursor:pointer; display:grid; place-items:center; }
     #landingView .studio-swatch::after { content:""; width:16px; height:16px; border-radius:50%; background:var(--swatch); }
-    #landingView .studio-swatch-emerald { --swatch:#6ee7b7; }
-    #landingView .studio-swatch-blue { --swatch:#7dbbff; }
-    #landingView .studio-swatch-purple { --swatch:#c4a0ff; }
     #landingView .studio-swatch[aria-pressed="true"] { border-color:var(--swatch); }
     #landingView .studio-swatch:hover { background:color-mix(in srgb,var(--swatch) 15%,transparent); }
     #landingView .landing-faq { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:60px; padding:35px 0 95px; }
@@ -6067,17 +5542,13 @@
     @media (max-width:480px) {
       #landingView .landing-studio-demo { padding:13px; border-radius:15px; }
       #landingView .landing-studio-window { padding:16px; }
-      #landingView .studio-profile-heading h3 { font-size:17px; }
-      #landingView .landing-studio-copy h2,
       #landingView .landing-final-cta h2 { letter-spacing:-1px; }
-      #landingView .studio-note-tag { display:none; }
     }
     @media (prefers-reduced-motion:reduce) {
       #landingView .landing-faq summary > span:last-child { transition:none; }
     }
 
     /* RTL: forward arrows point left, connectors flow right-to-left */
-    html[dir="rtl"] #landingView .landing-badge > span:last-child,
     html[dir="rtl"] #landingView .landing-actions .platform-button > span:last-child,
     html[dir="rtl"] #landingView .landing-final-cta .platform-button > span:last-child {
       display:inline-block;
@@ -6086,14 +5557,8 @@
     html[dir="rtl"] #landingView .platform-button.primary:hover > span:last-child {
       transform:scaleX(-1) translateX(3px);
     }
-    html[dir="rtl"] #landingView .how-step-connector {
-      animation-name:connectorPulseRtl;
-    }
     @keyframes connectorPulseRtl {
       50% { opacity:.35; transform:translateX(-4px); }
-    }
-    @media (prefers-reduced-motion:reduce) {
-      html[dir="rtl"] #landingView .how-step-connector { animation:none; }
     }
     #landingView .landing-updates { padding:20px 0 85px; scroll-margin-top:30px; }
     #landingView .release-list { position:relative; padding-inline-start:36px; }
@@ -6252,10 +5717,6 @@
        BEAUTY PASS — hero polish + motion
     ========================================= */
 
-    #landingView .landing-copy > * {
-      animation: heroRise .7s cubic-bezier(.2,.7,.3,1) both;
-    }
-
     #landingView .landing-copy > *:nth-child(2) { animation-delay: .06s; }
     #landingView .landing-copy > *:nth-child(3) { animation-delay: .12s; }
     #landingView .landing-copy > *:nth-child(4) { animation-delay: .18s; }
@@ -6288,23 +5749,6 @@
     }
 
     .landing-terminal-stage { position: relative; }
-
-    .landing-terminal-status {
-      position: absolute;
-      right: 16px;
-      bottom: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 11px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: color-mix(in srgb, var(--card2) 88%, transparent);
-      color: var(--muted);
-      font-family: monospace;
-      font-size: 10px;
-      letter-spacing: .6px;
-    }
 
     .status-pulse {
       width: 7px;
@@ -6361,26 +5805,6 @@
       50% { transform: translateY(-9px); }
     }
 
-    .landing-highlights {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-6);
-      margin: 0 0 var(--section-space);
-      padding: var(--space-6) 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      list-style: none;
-    }
-
-    .landing-highlights li { display: grid; gap: var(--space-1); min-width: 0; }
-    .landing-highlights strong {
-      display: block;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .landing-highlights span { color: var(--muted); font-size: 13px; line-height: 1.5; }
-
     #landingView .platform-feature-card {
       position: relative;
       overflow: hidden;
@@ -6417,17 +5841,12 @@
       outline-offset: 3px;
     }
 
-    @media (max-width: 900px) {
-      .landing-highlights { gap: var(--space-4); }
-    }
-
     @media (prefers-reduced-motion: reduce) {
-      #landingView .landing-copy > *,
       .float-card,
-      .status-pulse,
-      .announce-dot,
-      #landingView .release-entry:first-child::before,
-      #landingView .platform-button.primary::after {
+    .status-pulse,
+    .announce-dot,
+    #landingView .release-entry:first-child::before,
+    #landingView .platform-button.primary::after {
         animation: none !important;
         transition: none !important;
       }
@@ -6483,10 +5902,6 @@
     }
     #landingView .platform-feature-card:hover .platform-feature-icon {
       transform: rotate(-8deg) scale(1.08);
-    }
-
-    #landingView .how-step-connector {
-      animation: connectorPulse 2.2s ease-in-out infinite;
     }
     @keyframes connectorPulse {
       50% { opacity: .35; transform: translateX(4px); }
@@ -6571,11 +5986,10 @@
     }
 
     #landingView details summary span:last-child { transition: transform .25s ease; }
-    #landingView details[open] summary span:last-child { transform: rotate(45deg); }
 
     @media (prefers-reduced-motion: reduce) {
-      .final-orb-one, .final-orb-two,
-      #landingView .how-step-connector {
+      .final-orb-one,
+    .final-orb-two {
         animation: none !important;
       }
     }
@@ -6597,8 +6011,6 @@
         color 0.3s ease,
         border-color 0.3s ease;
     }
-
-    :root[data-theme="light"] .landing-glow { opacity: .12; }
     :root[data-theme="light"] .final-orb { opacity: .18; }
     :root[data-theme="light"] .landing-terminal,
     :root[data-theme="light"] .float-card {
@@ -6643,30 +6055,22 @@
       letter-spacing: 0;
     }
 
-    html[lang="ar"] .landing-copy h1,
     html[lang="ar"] .landing-section-heading h2,
     html[lang="ar"] #landingView .landing-final-cta h2 {
       letter-spacing: 0;
     }
 
-    html[lang="ar"] .landing-kicker,
-    html[lang="ar"] .landing-badge,
-    html[lang="ar"] .landing-build-line {
+    html[lang="ar"] .landing-kicker {
       font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
       letter-spacing: 0;
     }
 
     html[dir="rtl"] .platform-header,
-    html[dir="rtl"] .platform-header-actions,
-    html[dir="rtl"] .landing-actions,
-    html[dir="rtl"] .landing-hero-notes,
-    html[dir="rtl"] .landing-highlights {
+    html[dir="rtl"] .platform-header-actions {
       direction: rtl;
     }
 
     html[dir="rtl"] .landing-terminal,
-    html[dir="rtl"] .landing-terminal-body,
-    html[dir="rtl"] .landing-terminal-command-line,
     html[dir="rtl"] .tech-marquee,
     html[dir="rtl"] code,
     html[dir="rtl"] pre {
@@ -6762,15 +6166,7 @@
       88%, 100% { transform: translateX(130%); }
     }
 
-    .landing-terminal-cursor {
-      box-shadow: 0 0 10px color-mix(in srgb, var(--green) 70%, transparent);
-    }
-
     /* Kicker live dot */
-    #landingView .studio-status-dot {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent);
-      animation: statusPing 2.4s ease-out infinite;
-    }
 
     /* Pressed states */
     #landingView .platform-button:active,
@@ -6804,8 +6200,7 @@
         transition: none;
       }
       .landing-terminal::after,
-      #landingView .studio-status-dot,
-      #landingView .landing-faq details[open] p {
+    #landingView .landing-faq details[open] p {
         animation: none !important;
       }
       #landingView .platform-button:active,
@@ -6924,67 +6319,9 @@
        TERMINAL TABS
     ========================================= */
 
-    .landing-terminal-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 12px 16px 0;
-    }
-
-    .landing-terminal-tabs button {
-      padding: 6px 14px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font-family: monospace;
-      font-size: 11px;
-      cursor: pointer;
-      transition: color .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
-    }
-
-    .landing-terminal-tabs button:hover {
-      color: var(--text);
-      transform: translateY(-1px);
-    }
-
-    .landing-terminal-tabs button[aria-pressed="true"] {
-      border-color: color-mix(in srgb, var(--green) 55%, var(--border));
-      background: color-mix(in srgb, var(--green) 12%, transparent);
-      color: var(--green);
-    }
-
     /* =========================================
        INTERACTIVE TERMINAL INPUT
     ========================================= */
-
-    .landing-terminal-input-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed color-mix(in srgb, var(--border) 75%, transparent);
-    }
-
-    .landing-terminal-input {
-      flex: 1;
-      min-width: 0;
-      padding: 2px 0;
-      border: none;
-      outline: none;
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      caret-color: var(--green);
-    }
-
-    .landing-terminal-input::placeholder {
-      color: color-mix(in srgb, var(--muted) 70%, transparent);
-    }
-
-    .landing-terminal-input-line:focus-within {
-      border-top-color: color-mix(in srgb, var(--green) 55%, transparent);
-    }
 
     /* =========================================
        SECTION DIVIDERS — glow hairlines
@@ -7048,7 +6385,7 @@
         linear-gradient(var(--card), var(--card)) padding-box,
         linear-gradient(135deg, var(--green), var(--blue), var(--accent-hover)) border-box;
       box-shadow: 0 0 34px color-mix(in srgb, var(--green) 16%, transparent);
-      transition: transform .3s cubic-bezier(.2, .7, .3, 1.3), box-shadow .3s ease;
+      transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease;
     }
 
     #portfolioView .avatar:hover {

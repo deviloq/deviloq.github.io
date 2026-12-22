@@ -26,7 +26,7 @@
 
   <meta
     name="theme-color"
-    content="#11010a"
+    content="#080b22"
     id="themeColorMeta"
   >
 
@@ -96,10 +96,13 @@
   </script>
   <style>html.landing-entry #appLoading{display:none!important}</style>
 
-  <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/recursive-latin-mono-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/product.css">
+  <link rel="stylesheet" href="css/gather.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/landing.css">
 
   <noscript><style>#appLoading{display:none!important}</style></noscript>
 
@@ -138,323 +141,433 @@
     <a href="#platformUpdates" data-en-html="See what's new" data-ar-html="شاهد الجديد">See what's new</a>
     <button type="button" class="announce-close" onclick="dismissAnnounceBar()" aria-label="Dismiss announcement" data-en-al="Dismiss announcement" data-ar-al="إغلاق الإعلان">&times;</button>
   </div>
-
-  <header class="platform-header">
-
-    <a class="platform-logo" href="/" aria-label="Deviloq home">
-      <img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="34" height="34">
-      <span class="platform-logo-word">DEVILOQ</span>
+  <header class="platform-header g-top" id="landingHeader">
+    <a class="platform-logo" href="/">
+      <svg class="g-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect class="g-mark-stem" x="5" y="6" width="8" height="28" rx="2.5"/><path class="g-mark-bowl" d="M16 6a14 14 0 0 1 0 28v-7a7 7 0 0 0 0-14z"/><circle class="g-mark-spark" cx="18.6" cy="20" r="2.9"/></svg>
+      <span class="platform-logo-word">deviloq</span>
     </a>
-
+    <nav class="g-nav" aria-label="Site navigation" data-en-al="Site navigation" data-ar-al="التنقل في الموقع">
+      <a href="#features" data-en-html="Features" data-ar-html="المزايا">Features</a>
+      <a href="#resume-studio" data-en-html="Resume Studio" data-ar-html="استوديو السيرة">Resume Studio</a>
+      <a href="?view=community" data-en-html="Community" data-ar-html="المجتمع">Community</a>
+      <a href="#platformUpdates" data-en-html="What's new" data-ar-html="الجديد">What's new</a>
+    </nav>
     <div class="platform-header-actions">
-
-      <a class="platform-button community-entry" href="?view=community" data-en-html="Community" data-ar-html="المجتمع">Community</a>
-
-      <button
-        type="button"
-        class="theme-toggle"
-        id="landingThemeToggle"
-        aria-pressed="false"
-        onclick="toggleTheme()"
-        title="Switch to light theme"
-      >
-        <span
-          class="theme-toggle-icon"
-          id="landingThemeToggleIcon"
-          aria-hidden="true"
-        >
-          ☀
-        </span>
-
-        <span
-          class="theme-toggle-label"
-          id="landingThemeToggleLabel"
-        >
-          Light
-        </span>
-      </button>
-
-      <button
-        type="button"
-        class="lang-toggle"
-        id="landingLangToggle"
-        onclick="toggleLanguage()"
-        title="Switch language / تغيير اللغة"
-      >
-        <span aria-hidden="true">🌐</span>
+      <button type="button" class="lang-toggle" id="landingLangToggle" onclick="toggleLanguage()" title="Switch language / تغيير اللغة">
         <span id="landingLangToggleLabel" data-language-toggle-label>عربي</span>
       </button>
-
-      <button
-        type="button"
-        class="platform-button"
-        id="landingSecondaryAction"
-        onclick="showAuthScreen('login')"
-        data-en-html="Login"
-        data-ar-html="تسجيل الدخول"
-      >
-        Login
+      <button type="button" class="theme-toggle" id="landingThemeToggle" aria-pressed="false" onclick="toggleTheme()" title="Switch to light theme">
+        <span class="theme-toggle-icon" id="landingThemeToggleIcon" aria-hidden="true">☀</span>
+        <span class="theme-toggle-label" id="landingThemeToggleLabel">Light</span>
       </button>
-
-      <button
-        type="button"
-        class="platform-button primary"
-        id="landingPrimaryAction"
-        onclick="handleLandingPrimaryAction()"
-        data-en-html="Create Account"
-        data-ar-html="إنشاء حساب"
-      >
-        Create Account
-      </button>
-
+      <button type="button" class="platform-button g-hide-sm" id="landingSecondaryAction" onclick="showAuthScreen('login')" data-en-html="Login" data-ar-html="تسجيل الدخول">Login</button>
+      <button type="button" class="platform-button primary g-hide-sm" id="landingPrimaryAction" onclick="handleLandingPrimaryAction()" data-en-html="Create account" data-ar-html="إنشاء حساب">Create account</button>
     </div>
-
     <details class="mobile-site-nav" id="mobileSiteNav">
       <summary data-en-html="Menu" data-ar-html="القائمة">Menu</summary>
       <nav aria-label="Site navigation" data-en-al="Site navigation" data-ar-al="التنقل في الموقع">
+        <a href="#features" data-en-html="Features" data-ar-html="المزايا">Features</a>
+        <a href="#resume-studio" data-en-html="Resume Studio" data-ar-html="استوديو السيرة">Resume Studio</a>
         <a href="?view=community" data-en-html="Community" data-ar-html="المجتمع">Community</a>
-        <a href="#portfolioStudio" data-en-html="Portfolio Studio" data-ar-html="استوديو الملف الشخصي">Portfolio Studio</a>
-        <a href="#landingFeaturesTitle" data-en-html="Features" data-ar-html="الميزات">Features</a>
+        <a href="#platformUpdates" data-en-html="What's new" data-ar-html="الجديد">What's new</a>
         <a href="#landingFaqTitle" data-en-html="FAQ" data-ar-html="الأسئلة الشائعة">FAQ</a>
-        <button type="button" onclick="toggleTheme()" data-en-html="Switch theme" data-ar-html="تغيير المظهر">Switch theme</button>
-        <button type="button" onclick="toggleLanguage()" data-en-html="العربية / English" data-ar-html="English / العربية">العربية / English</button>
+        <button type="button" onclick="openDemoPortfolio()" data-en-html="See an example portfolio" data-ar-html="شاهد بورتفوليو تجريبيًا">See an example portfolio</button>
         <button type="button" onclick="showAuthScreen('login')" data-en-html="Login" data-ar-html="تسجيل الدخول">Login</button>
+        <button type="button" class="platform-button primary" onclick="handleLandingPrimaryAction()" data-en-html="Create account" data-ar-html="إنشاء حساب">Create account</button>
       </nav>
     </details>
-
   </header>
-
   <main id="landingMain" tabindex="-1">
+    <!-- 1. Hero + assembly: the same fragments, scattered then gathered into one portfolio -->
+    <section class="stage" id="lgStage" aria-labelledby="landingHeroTitle">
+      <div class="stage-inner">
 
-  <section class="landing-hero" aria-labelledby="landingHeroTitle">
-
-    <div class="landing-copy">
-
-      <a class="landing-badge" href="#portfolioStudio" data-en-html='<span class="landing-badge-dot" aria-hidden="true"></span> Explore the portfolio builder <span aria-hidden="true">→</span>' data-ar-html='<span class="landing-badge-dot" aria-hidden="true"></span> استكشف أداة إنشاء البورتفوليو <span aria-hidden="true">→</span>'>
-        <span class="landing-badge-dot" aria-hidden="true"></span>
-        Explore the portfolio builder
-        <span aria-hidden="true">→</span>
-      </a>
-
-      <h1 id="landingHeroTitle" data-en-html='Build a portfolio <span class="landing-gradient-title">that shows your work.</span>' data-ar-html='أنشئ بورتفوليو <span class="landing-gradient-title">يعرض أعمالك بوضوح.</span>'>
-        Build a portfolio
-        <span class="landing-gradient-title">that shows your work.</span>
-      </h1>
-
-      <p class="landing-tagline" data-en-html="Bring projects, skills, learning notes, and credentials into one public profile. Keep it current without editing code." data-ar-html="اجمع مشاريعك ومهاراتك وملاحظات تعلّمك وشهاداتك في ملف عام واحد، وحدّثه دون تعديل الكود.">
-        Bring projects, skills, learning notes, and credentials into one public profile.
-        Keep it current without editing code.
-      </p>
-
-      <div class="landing-actions">
-
-        <button
-          type="button"
-          class="platform-button primary"
-          id="landingHeroPrimaryAction"
-          onclick="handleLandingPrimaryAction()"
-          data-en-html='Create your portfolio <span aria-hidden="true">→</span>'
-          data-ar-html='أنشئ بورتفوليوك <span aria-hidden="true">→</span>'
-        >
-          Create your portfolio
-          <span aria-hidden="true">→</span>
-        </button>
-
-        <button
-          type="button"
-          class="platform-button secondary"
-          onclick="openDemoPortfolio()"
-          data-en-html='Explore an example'
-          data-ar-html='استكشف مثالًا'
-        >
-          Explore an example
-        </button>
-
-      </div>
-      <div class="landing-hero-notes">
-        <span data-en-html="✓ No coding required" data-ar-html="✓ بدون برمجة">✓ No coding required</span>
-        <span class="landing-notes-dot" aria-hidden="true">•</span>
-        <span data-en-html="✓ Your own public link" data-ar-html="✓ رابطك العام الخاص">✓ Your own public link</span>
-        <span class="landing-notes-dot" aria-hidden="true">•</span>
-        <button type="button" class="landing-login-link" id="landingHeroSecondaryAction" onclick="showAuthScreen('login')" data-en-html="Login" data-ar-html="تسجيل الدخول">Login</button>
-      </div>
-
-    </div>
-
-
-    <div class="landing-terminal-stage">
-      <div
-        class="landing-terminal"
-        aria-label="Animated portfolio creation preview"
-        data-en-al="Animated portfolio creation preview"
-        data-ar-al="معاينة متحركة لإنشاء البورتفوليو"
-      >
-
-      <div class="landing-terminal-bar">
-        <span class="landing-terminal-dot"></span>
-        <span class="landing-terminal-dot"></span>
-        <span class="landing-terminal-dot"></span>
-        <span class="landing-terminal-title">deviloq / portfolio preview</span>
-      </div>
-
-      <div class="landing-terminal-tabs" role="group" aria-label="Portfolio preview examples" data-en-al="Portfolio preview examples" data-ar-al="أمثلة لمعاينة البورتفوليو">
-        <button type="button" aria-pressed="true" data-terminal-tab="profile" onclick="switchLandingTerminalTab('profile')" data-en-html="profile" data-ar-html="الملف">profile</button>
-        <button type="button" aria-pressed="false" data-terminal-tab="projects" onclick="switchLandingTerminalTab('projects')" data-en-html="projects" data-ar-html="المشاريع">projects</button>
-        <button type="button" aria-pressed="false" data-terminal-tab="share" onclick="switchLandingTerminalTab('share')" data-en-html="share" data-ar-html="المشاركة">share</button>
-      </div>
-
-      <div class="landing-terminal-body">
-        <div class="landing-terminal-command-line">
-          <span class="terminal-prompt">$</span>
-          <span id="landingTerminalCommand"></span><span class="landing-terminal-cursor" aria-hidden="true"></span>
+        <div class="hero-copy" id="lgHeroCopy">
+          <h1 id="landingHeroTitle" class="morph-title" data-en-html="Gather everything you build." data-ar-html="اجمع كل ما تبنيه.">Gather everything you build.</h1>
+          <div class="hero-sub">
+            <p class="lede" data-en-html="Your projects, labs, learning notes and certificates are spread across many places. Deviloq brings them into one public portfolio and a resume you can export, without writing code." data-ar-html="مشاريعك ومختبراتك وملاحظات تعلّمك وشهاداتك موزعة في أماكن كثيرة. يجمعها Deviloq في بورتفوليو عام واحد وسيرة ذاتية تصدّرها متى شئت، دون كتابة كود.">Your projects, labs, learning notes and certificates are spread across many places. Deviloq brings them into one public portfolio and a resume you can export, without writing code.</p>
+            <div class="cta-row">
+              <button type="button" class="btn btn--solid" id="landingHeroPrimaryAction" onclick="handleLandingPrimaryAction()" data-en-html="Create your portfolio" data-ar-html="أنشئ بورتفوليوك">Create your portfolio</button>
+              <button type="button" class="btn btn--ghost" onclick="openDemoPortfolio()" data-en-html="See an example portfolio" data-ar-html="شاهد بورتفوليو تجريبيًا">See an example portfolio</button>
+            </div>
+            <p class="hero-login"><span data-en-html="Already on Deviloq?" data-ar-html="لديك حساب في Deviloq؟">Already on Deviloq?</span> <button type="button" class="link-btn" id="landingHeroSecondaryAction" onclick="showAuthScreen('login')" data-en-html="Login" data-ar-html="تسجيل الدخول">Login</button></p>
+          </div>
         </div>
-        <div id="landingTerminalOutput"></div>
-        <div class="landing-terminal-input-line">
-          <span class="terminal-prompt" aria-hidden="true">$</span>
-          <input
-            id="landingTerminalInput"
-            class="landing-terminal-input"
-            type="text"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            maxlength="60"
-            placeholder="type 'help' + Enter"
-            data-en-ph="type 'help' + Enter"
-            data-ar-ph="اكتب help ثم Enter"
-            aria-label="Interactive terminal. Type help and press Enter."
-            data-en-al="Interactive terminal. Type help and press Enter."
-            data-ar-al="تيرمينال تفاعلي. اكتب help واضغط Enter."
-          >
+
+        <div class="gather-copy" id="lgGatherCopy" aria-live="off">
+          <h2 data-en-html="One link for all of it." data-ar-html="رابط واحد لكل ذلك.">One link for all of it.</h2>
+          <p data-en-html="Everything you add lands on your public page. Put the link in your bio, your CV and your applications." data-ar-html="كل ما تضيفه يظهر في صفحتك العامة. ضع الرابط في حساباتك وسيرتك الذاتية وطلبات التقديم.">Everything you add lands on your public page. Put the link in your bio, your CV and your applications.</p>
+          <p class="tally-label" data-en-html="In this example" data-ar-html="في هذا المثال">In this example</p>
+          <ul class="tally" aria-label="In this example" data-en-al="In this example" data-ar-al="في هذا المثال">
+            <li data-kind="project"><b data-count="3">3</b><span data-en-html="projects" data-ar-html="مشاريع">projects</span></li>
+            <li data-kind="lab"><b data-count="2">2</b><span data-en-html="labs" data-ar-html="مختبرات">labs</span></li>
+            <li data-kind="note"><b data-count="2">2</b><span data-en-html="notes" data-ar-html="ملاحظات">notes</span></li>
+            <li data-kind="cert"><b data-count="2">2</b><span data-en-html="certificates" data-ar-html="شهادات">certificates</span></li>
+            <li data-kind="goal"><b data-count="1">1</b><span data-en-html="goal" data-ar-html="هدف">goal</span></li>
+          </ul>
+        </div>
+
+        <!-- The portfolio sheet. Fragments live in its slots; the script scatters them for the hero. -->
+        <div class="sheet" id="lgSheet" aria-hidden="true">
+          <span class="sheet-example" data-en-html="Example" data-ar-html="مثال">Example</span>
+          <div class="sheet-frame" aria-hidden="true">
+            <span class="sheet-url"><svg viewBox="0 0 16 16"><path d="M5 7V5a3 3 0 0 1 6 0v2"/><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/></svg>deviloq.github.io/u/yara</span>
+          </div>
+          <div class="sheet-grid">
+            <div class="g-profile">
+              <span class="g-avatar" aria-hidden="true">YA</span>
+              <div>
+                <p class="g-profile-name" data-en-html="Yara Alqahtani" data-ar-html="يارا القحطاني">Yara Alqahtani</p>
+                <p class="g-profile-role" data-en-html="Software engineering student, Riyadh" data-ar-html="طالبة هندسة برمجيات، الرياض">Software engineering student, Riyadh</p>
+              </div>
+            </div>
+
+            <div class="slot" style="grid-area:skil">
+              <article class="frag frag--skills" data-kind="skill" style="--x:47%;--y:78%;--w:270px;--xm:8%;--ym:95%;--wm:200px;--rx:14deg;--ry:10deg;--rz:-3deg;--fd:-1.2s">
+                <div class="frag-par"><div class="frag-body">
+                  <p class="kind" data-en-html="Skills" data-ar-html="المهارات">Skills</p>
+                  <ul class="tech" aria-label="TypeScript, React, Python, Docker, Figma">
+                    <li style="--icon:url(/assets/icons/typescript.svg)">TypeScript</li>
+                    <li style="--icon:url(/assets/icons/react.svg)">React</li>
+                    <li style="--icon:url(/assets/icons/python.svg)">Python</li>
+                    <li style="--icon:url(/assets/icons/docker.svg)">Docker</li>
+                    <li style="--icon:url(/assets/icons/figma.svg)">Figma</li>
+                  </ul>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:goal">
+              <article class="frag frag--goal" data-kind="goal" style="--x:73%;--y:68%;--w:220px;--xm:60%;--ym:93%;--wm:150px;--rx:-10deg;--ry:-18deg;--rz:5deg;--fd:-2.4s">
+                <div class="frag-par"><div class="frag-body">
+                  <svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18"/><circle class="ring-fill" cx="22" cy="22" r="18" style="--p:.667"/></svg>
+                  <div>
+                    <p class="kind" data-en-html="Goal" data-ar-html="هدف">Goal</p>
+                    <h3 data-en-html="Ship 3 projects this term" data-ar-html="أطلق 3 مشاريع هذا الفصل">Ship 3 projects this term</h3>
+                    <p class="meta" data-en-html="2 of 3 done" data-ar-html="أُنجز 2 من 3">2 of 3 done</p>
+                  </div>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:p1">
+              <article class="frag frag--project" data-kind="project" style="--x:52%;--y:9%;--w:260px;--xm:47%;--ym:57%;--wm:176px;--rx:10deg;--ry:-16deg;--rz:-5deg;--fd:-.6s">
+                <div class="frag-par"><div class="frag-body">
+                  <div class="cover cover--map" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+                  <h3 data-en-html="Campus Map" data-ar-html="خريطة الحرم">Campus Map</h3>
+                  <p class="meta"><span data-en-html="Mobile app" data-ar-html="تطبيق جوال">Mobile app</span><span class="dots"><i style="--icon:url(/assets/icons/react.svg)"></i><i style="--icon:url(/assets/icons/typescript.svg)"></i></span></p>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:p2">
+              <article class="frag frag--project wide-only" data-kind="project" style="--x:84%;--y:84%;--w:240px;--rx:-12deg;--ry:-8deg;--rz:3deg;--blur:1.5px;--fd:-3s">
+                <div class="frag-par"><div class="frag-body">
+                  <div class="cover cover--api" aria-hidden="true"><code>{ "split": 3,<br>&nbsp;&nbsp;"owed": 42.5 }</code></div>
+                  <h3 data-en-html="Split, an expenses API" data-ar-html="Split، واجهة لتقسيم المصاريف">Split, an expenses API</h3>
+                  <p class="meta"><span data-en-html="Backend" data-ar-html="خلفية">Backend</span><span class="dots"><i style="--icon:url(/assets/icons/nodedotjs.svg)"></i><i style="--icon:url(/assets/icons/postgresql.svg)"></i></span></p>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:p3">
+              <article class="frag frag--project wide-only" data-kind="project" style="--x:33%;--y:3%;--w:220px;--rx:16deg;--ry:12deg;--rz:-8deg;--blur:2.5px;--fd:-1.8s">
+                <div class="frag-par"><div class="frag-body">
+                  <div class="cover cover--radar" aria-hidden="true"><i></i><i></i><b></b></div>
+                  <h3 data-en-html="Phish Radar" data-ar-html="رادار التصيّد">Phish Radar</h3>
+                  <p class="meta"><span data-en-html="Browser extension" data-ar-html="إضافة متصفح">Browser extension</span><span class="dots"><i style="--icon:url(/assets/icons/javascript.svg)"></i><i style="--icon:url(/assets/icons/python.svg)"></i></span></p>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:l1">
+              <article class="frag frag--lab" data-kind="lab" style="--x:72%;--y:13%;--w:300px;--xm:-10%;--ym:60%;--wm:190px;--rx:-8deg;--ry:14deg;--rz:3deg;--fd:-2s">
+                <div class="frag-par"><div class="frag-body">
+                  <p class="kind" data-en-html="Lab" data-ar-html="مختبر">Lab</p>
+                  <h3 data-en-html="Service discovery" data-ar-html="اكتشاف الخدمات">Service discovery</h3>
+                  <code class="cmd" dir="ltr">$ nmap -sV 10.0.0.12</code>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:l2">
+              <article class="frag frag--lab wide-only" data-kind="lab" style="--x:44%;--y:90%;--w:280px;--rx:18deg;--ry:-6deg;--rz:-2deg;--blur:2px;--fd:-.3s">
+                <div class="frag-par"><div class="frag-body">
+                  <p class="kind" data-en-html="Lab" data-ar-html="مختبر">Lab</p>
+                  <h3 data-en-html="A multi-container app" data-ar-html="تطبيق بعدة حاويات">A multi-container app</h3>
+                  <code class="cmd" dir="ltr">$ docker compose up -d</code>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:n1">
+              <article class="frag frag--note" data-kind="note" style="--x:81%;--y:38%;--w:236px;--xm:2%;--ym:78%;--wm:160px;--rx:6deg;--ry:-20deg;--rz:6deg;--fd:-1s">
+                <div class="frag-par"><div class="frag-body">
+                  <p class="kind" data-en-html="Note" data-ar-html="ملاحظة">Note</p>
+                  <p class="note-text" data-en-html="Closures finally clicked: a function keeps the scope it was born in." data-ar-html="فهمت الـ closures أخيرًا: الدالة تحتفظ بالنطاق الذي وُلدت فيه.">Closures finally clicked: a function keeps the scope it was born in.</p>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:n2">
+              <article class="frag frag--note wide-only" data-kind="note" style="--x:15%;--y:94%;--w:230px;--rx:-14deg;--ry:16deg;--rz:-6deg;--blur:2px;--fd:-2.7s">
+                <div class="frag-par"><div class="frag-body">
+                  <p class="kind" data-en-html="Note" data-ar-html="ملاحظة">Note</p>
+                  <p class="note-text" data-en-html="LEFT JOIN keeps every row of the left table, matched or not." data-ar-html="LEFT JOIN يُبقي كل صفوف الجدول الأيسر، طابقت أم لم تطابق.">LEFT JOIN keeps every row of the left table, matched or not.</p>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:c1">
+              <article class="frag frag--cert" data-kind="cert" style="--x:56%;--y:45%;--w:256px;--xm:50%;--ym:80%;--wm:180px;--rx:-6deg;--ry:-12deg;--rz:-3deg;--fd:-1.5s">
+                <div class="frag-par"><div class="frag-body">
+                  <span class="seal" aria-hidden="true">AWS</span>
+                  <div>
+                    <h3 data-en-html="Cloud Practitioner" data-ar-html="Cloud Practitioner">Cloud Practitioner</h3>
+                    <p class="meta" data-en-html="Amazon Web Services, 2026" data-ar-html="Amazon Web Services، 2026">Amazon Web Services, 2026</p>
+                  </div>
+                </div></div>
+              </article>
+            </div>
+
+            <div class="slot" style="grid-area:c2">
+              <article class="frag frag--cert wide-only" data-kind="cert" style="--x:89%;--y:62%;--w:240px;--rx:8deg;--ry:-22deg;--rz:4deg;--blur:2px;--fd:-.9s">
+                <div class="frag-par"><div class="frag-body">
+                  <span class="seal seal--alt" aria-hidden="true">S+</span>
+                  <div>
+                    <h3 data-en-html="Security+" data-ar-html="Security+">Security+</h3>
+                    <p class="meta" data-en-html="CompTIA, 2025" data-ar-html="CompTIA، 2025">CompTIA, 2025</p>
+                  </div>
+                </div></div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <a class="scroll-cue" href="#lgStageEnd" id="lgScrollCue" aria-label="Scroll to gather" data-en-al="Scroll to gather" data-ar-al="مرّر لتجميعها">
+          <span data-en-html="Scroll to gather" data-ar-html="مرّر لتجميعها">Scroll to gather</span><i aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+    <div id="lgStageEnd" class="anchor" aria-hidden="true"></div>
+
+    <!-- 2. Feature explorer -->
+    <section class="explorer" id="features" aria-labelledby="lgFeaturesTitle">
+      <div class="explorer-pin">
+        <div class="explorer-side">
+          <h2 id="lgFeaturesTitle" data-en-html="Every part of your progress has a place." data-ar-html="لكل جزء من تقدّمك مكان.">Every part of your progress has a place.</h2>
+          <div class="ex-list" role="tablist" aria-labelledby="lgFeaturesTitle">
+            <button type="button" role="tab" class="ex-tab" id="lgTab-projects" aria-controls="lgDemo-projects" aria-selected="true" data-i="0">
+              <span class="ex-name" data-en-html="Projects and skills" data-ar-html="المشاريع والمهارات">Projects and skills</span>
+              <span class="ex-desc" data-en-html="Show what you built and the tools behind it. Visitors filter by skill." data-ar-html="اعرض ما بنيته والأدوات التي استخدمتها، ويصفّي الزائر حسب المهارة.">Show what you built and the tools behind it. Visitors filter by skill.</span>
+            </button>
+            <button type="button" role="tab" class="ex-tab" id="lgTab-labs" aria-controls="lgDemo-labs" aria-selected="false" tabindex="-1" data-i="1">
+              <span class="ex-name" data-en-html="Labs" data-ar-html="المختبرات">Labs</span>
+              <span class="ex-desc" data-en-html="Document hands-on work step by step, with the commands you ran." data-ar-html="وثّق تجاربك العملية خطوة بخطوة، مع الأوامر التي نفّذتها.">Document hands-on work step by step, with the commands you ran.</span>
+            </button>
+            <button type="button" role="tab" class="ex-tab" id="lgTab-notes" aria-controls="lgDemo-notes" aria-selected="false" tabindex="-1" data-i="2">
+              <span class="ex-name" data-en-html="Learning notes" data-ar-html="ملاحظات التعلّم">Learning notes</span>
+              <span class="ex-desc" data-en-html="Write down what you understood today, with the code that made it click, and find it again later." data-ar-html="دوّن ما فهمته اليوم مع الكود الذي أوضحه لك، وارجع إليه متى احتجت.">Write down what you understood today, with the code that made it click, and find it again later.</span>
+            </button>
+            <button type="button" role="tab" class="ex-tab" id="lgTab-certs" aria-controls="lgDemo-certs" aria-selected="false" tabindex="-1" data-i="3">
+              <span class="ex-name" data-en-html="Certificates" data-ar-html="الشهادات">Certificates</span>
+              <span class="ex-desc" data-en-html="Keep each credential with its issuer, its ID and a link anyone can use to verify it." data-ar-html="احفظ كل شهادة مع جهة إصدارها ورقمها ورابط يتيح لأي شخص التحقق منها.">Keep each credential with its issuer, its ID and a link anyone can use to verify it.</span>
+            </button>
+            <button type="button" role="tab" class="ex-tab" id="lgTab-goals" aria-controls="lgDemo-goals" aria-selected="false" tabindex="-1" data-i="4">
+              <span class="ex-name" data-en-html="Goals" data-ar-html="الأهداف">Goals</span>
+              <span class="ex-desc" data-en-html="Set a goal, break it into steps and tick them off as you go." data-ar-html="حدّد هدفًا، قسّمه إلى خطوات، وأنجزها واحدة تلو الأخرى.">Set a goal, break it into steps and tick them off as you go.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ex-stage">
+          <!-- Projects -->
+          <div class="demo demo--projects is-active" id="lgDemo-projects" role="tabpanel" aria-labelledby="lgTab-projects">
+            <div class="filters" role="group" aria-label="Filter by skill" data-en-al="Filter by skill" data-ar-al="تصفية حسب المهارة">
+              <button type="button" aria-pressed="true" data-filter="all" data-en-html="All" data-ar-html="الكل">All</button>
+              <button type="button" aria-pressed="false" data-filter="react">React</button>
+              <button type="button" aria-pressed="false" data-filter="python">Python</button>
+              <button type="button" aria-pressed="false" data-filter="docker">Docker</button>
+            </div>
+            <div class="proj-grid">
+              <article class="pcard" data-tags="react">
+                <div class="cover cover--map" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+                <h3 data-en-html="Campus Map" data-ar-html="خريطة الحرم">Campus Map</h3>
+                <p data-en-html="Indoor routes between lecture halls." data-ar-html="مسارات داخلية بين القاعات.">Indoor routes between lecture halls.</p>
+              </article>
+              <article class="pcard" data-tags="python docker">
+                <div class="cover cover--radar" aria-hidden="true"><i></i><i></i><b></b></div>
+                <h3 data-en-html="Phish Radar" data-ar-html="رادار التصيّد">Phish Radar</h3>
+                <p data-en-html="Flags lookalike domains before you click." data-ar-html="ينبّهك إلى النطاقات المقلّدة قبل النقر.">Flags lookalike domains before you click.</p>
+              </article>
+              <article class="pcard" data-tags="docker">
+                <div class="cover cover--api" aria-hidden="true"><code>{ "split": 3,<br>&nbsp;&nbsp;"owed": 42.5 }</code></div>
+                <h3 data-en-html="Split API" data-ar-html="واجهة Split">Split API</h3>
+                <p data-en-html="Shared expenses, settled fairly." data-ar-html="مصاريف مشتركة تُسوّى بعدل.">Shared expenses, settled fairly.</p>
+              </article>
+              <article class="pcard" data-tags="react python">
+                <div class="cover cover--chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                <h3 data-en-html="Study Pulse" data-ar-html="نبض المذاكرة">Study Pulse</h3>
+                <p data-en-html="A dashboard of focus hours per course." data-ar-html="لوحة لساعات التركيز لكل مقرر.">A dashboard of focus hours per course.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Labs -->
+          <div class="demo demo--labs" id="lgDemo-labs" role="tabpanel" aria-labelledby="lgTab-labs" hidden>
+            <h3 class="demo-title" data-en-html="Service discovery on a private network" data-ar-html="اكتشاف الخدمات في شبكة خاصة">Service discovery on a private network</h3>
+            <ol class="steps">
+              <li><button type="button" aria-pressed="true" data-step="0" data-en-html="Find live hosts" data-ar-html="اكتشف الأجهزة النشطة">Find live hosts</button></li>
+              <li><button type="button" aria-pressed="false" data-step="1" data-en-html="Identify services" data-ar-html="حدّد الخدمات">Identify services</button></li>
+              <li><button type="button" aria-pressed="false" data-step="2" data-en-html="Write the findings" data-ar-html="دوّن النتائج">Write the findings</button></li>
+            </ol>
+            <div class="term" dir="ltr" aria-live="polite">
+              <div class="term-line"><span class="term-prompt">$</span> <span id="lgTermCmd"></span><span class="caret" aria-hidden="true"></span></div>
+              <pre id="lgTermOut"></pre>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="demo demo--notes" id="lgDemo-notes" role="tabpanel" aria-labelledby="lgTab-notes" hidden>
+            <article class="note-sheet">
+              <p class="note-date" data-en-html="Tuesday, 15 December" data-ar-html="الثلاثاء، 15 ديسمبر">Tuesday, 15 December</p>
+              <h3 data-en-html="Why my counter kept its value" data-ar-html="لماذا احتفظ العدّاد بقيمته">Why my counter kept its value</h3>
+              <p class="note-body"><span data-en-html="The inner function still sees " data-ar-html="الدالة الداخلية ما زالت ترى ">The inner function still sees </span><mark data-en-html="the variables of the scope it was created in" data-ar-html="متغيرات النطاق الذي أُنشئت فيه">the variables of the scope it was created in</mark><span data-en-html=", even after the outer one has returned." data-ar-html="، حتى بعد انتهاء الدالة الخارجية.">, even after the outer one has returned.</span></p>
+              <pre class="note-code" dir="ltr"><code>const next = counter();
+next(); // 1
+next(); // 2</code></pre>
+              <p class="note-tags"><span>#javascript</span><span>#scope</span></p>
+            </article>
+            <ul class="note-stack" aria-label="Earlier notes" data-en-al="Earlier notes" data-ar-al="ملاحظات سابقة">
+              <li><b data-en-html="LEFT JOIN, finally" data-ar-html="LEFT JOIN أخيرًا">LEFT JOIN, finally</b><span data-en-html="12 Dec" data-ar-html="12 ديسمبر">12 Dec</span></li>
+              <li><b data-en-html="Reading a packet capture" data-ar-html="قراءة ملف التقاط الحزم">Reading a packet capture</b><span data-en-html="9 Dec" data-ar-html="9 ديسمبر">9 Dec</span></li>
+            </ul>
+          </div>
+
+          <!-- Certificates -->
+          <div class="demo demo--certs" id="lgDemo-certs" role="tabpanel" aria-labelledby="lgTab-certs" hidden>
+            <div class="cert-flip" id="lgCertFlip">
+              <div class="cert-face cert-front">
+                <span class="seal" aria-hidden="true">AWS</span>
+                <h3>Cloud Practitioner</h3>
+                <p data-en-html="Amazon Web Services" data-ar-html="Amazon Web Services">Amazon Web Services</p>
+                <p class="cert-date" data-en-html="Issued March 2026" data-ar-html="صدرت في مارس 2026">Issued March 2026</p>
+              </div>
+              <div class="cert-face cert-back" aria-hidden="true">
+                <dl>
+                  <div><dt data-en-html="Credential ID" data-ar-html="رقم الشهادة">Credential ID</dt><dd dir="ltr">CLF-7Q4K-2291</dd></div>
+                  <div><dt data-en-html="Verify at" data-ar-html="رابط التحقق">Verify at</dt><dd dir="ltr">aws.amazon.com/verification</dd></div>
+                  <div><dt data-en-html="Valid until" data-ar-html="صالحة حتى">Valid until</dt><dd data-en-html="March 2029" data-ar-html="مارس 2029">March 2029</dd></div>
+                </dl>
+              </div>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" id="lgCertBtn" aria-pressed="false" data-en-html="Show verification details" data-ar-html="اعرض تفاصيل التحقق">Show verification details</button>
+          </div>
+
+          <!-- Goals -->
+          <div class="demo demo--goals" id="lgDemo-goals" role="tabpanel" aria-labelledby="lgTab-goals" hidden>
+            <div class="goal-ring">
+              <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="goal-fill" id="lgGoalFill" cx="60" cy="60" r="52"/></svg>
+              <p><b id="lgGoalPct">50</b><span>%</span></p>
+            </div>
+            <div class="goal-body">
+              <h3 class="demo-title" data-en-html="Get ready for a security internship" data-ar-html="الاستعداد لتدريب في الأمن السيبراني">Get ready for a security internship</h3>
+              <ul class="checks">
+                <li><label><input type="checkbox" checked><span data-en-html="Finish the networking course" data-ar-html="أنهِ مقرر الشبكات">Finish the networking course</span></label></li>
+                <li><label><input type="checkbox" checked><span data-en-html="Publish two labs" data-ar-html="انشر مختبرين">Publish two labs</span></label></li>
+                <li><label><input type="checkbox"><span data-en-html="Pass Security+" data-ar-html="اجتز Security+">Pass Security+</span></label></li>
+                <li><label><input type="checkbox"><span data-en-html="Send five applications" data-ar-html="أرسل خمسة طلبات تقديم">Send five applications</span></label></li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="landing-terminal-status" aria-hidden="true" data-en-html='<span class="status-pulse"></span> interactive example' data-ar-html='<span class="status-pulse"></span> مثال تفاعلي'>
-        <span class="status-pulse"></span> interactive example
+    <!-- 3. Resume Studio -->
+    <section class="resume" id="resume-studio" aria-labelledby="lgResumeTitle">
+      <div class="resume-copy">
+        <h2 id="lgResumeTitle" data-en-html="Your portfolio is already a resume." data-ar-html="بورتفوليوك جاهز ليصبح سيرة ذاتية.">Your portfolio is already a resume.</h2>
+        <p data-en-html="Resume Studio reads your projects, skills and certificates and sets them on a page. Pick a layout, adjust what you need, export a PDF." data-ar-html="يقرأ استوديو السيرة مشاريعك ومهاراتك وشهاداتك ويرتّبها في صفحة. اختر التخطيط، عدّل ما تحتاج، وصدّر ملف PDF.">Resume Studio reads your projects, skills and certificates and sets them on a page. Pick a layout, adjust what you need, export a PDF.</p>
+        <div class="seg" role="group" aria-label="Resume layout" data-en-al="Resume layout" data-ar-al="تخطيط السيرة">
+          <button type="button" aria-pressed="true" data-layout="classic" data-en-html="Classic" data-ar-html="كلاسيكي">Classic</button>
+          <button type="button" aria-pressed="false" data-layout="split" data-en-html="Two columns" data-ar-html="عمودان">Two columns</button>
+          <button type="button" aria-pressed="false" data-layout="compact" data-en-html="Compact" data-ar-html="مختصر">Compact</button>
+        </div>
+        <div class="export-row">
+          <button type="button" class="btn btn--solid" onclick="handleLandingPrimaryAction()" data-en-html="Start with your portfolio" data-ar-html="ابدأ ببورتفوليوك">Start with your portfolio</button>
+          <p class="export-status" data-en-html="The resume shown here is an example." data-ar-html="السيرة المعروضة هنا مثال.">The resume shown here is an example.</p>
+        </div>
       </div>
-
+      <div class="paper-wrap">
+        <div class="paper layout-classic" id="lgPaper" aria-label="Resume preview" data-en-al="Resume preview" data-ar-al="معاينة السيرة الذاتية" role="img">
+          <i class="print-head" aria-hidden="true"></i>
+          <div class="r-block r-head" data-block="head">
+            <p class="r-name" data-en-html="Yara Alqahtani" data-ar-html="يارا القحطاني">Yara Alqahtani</p>
+            <p class="r-role" data-en-html="Software engineering student" data-ar-html="طالبة هندسة برمجيات">Software engineering student</p>
+            <p class="r-contact" dir="ltr">deviloq.github.io/u/yara</p>
+          </div>
+          <div class="r-block r-summary" data-block="summary">
+            <p class="r-h" data-en-html="Profile" data-ar-html="نبذة">Profile</p>
+            <i class="ln"></i><i class="ln"></i><i class="ln ln--short"></i>
+          </div>
+          <div class="r-block r-exp" data-block="exp">
+            <p class="r-h" data-en-html="Experience" data-ar-html="الخبرة">Experience</p>
+            <p class="r-item" data-en-html="Teaching assistant, Data Structures" data-ar-html="مساعدة تدريس، هياكل البيانات">Teaching assistant, Data Structures</p><i class="ln"></i><i class="ln ln--short"></i>
+          </div>
+          <div class="r-block r-projects" data-block="projects">
+            <p class="r-h" data-en-html="Projects" data-ar-html="المشاريع">Projects</p>
+            <p class="r-item" data-en-html="Campus Map" data-ar-html="خريطة الحرم">Campus Map</p><i class="ln"></i><i class="ln ln--short"></i>
+            <p class="r-item" data-en-html="Phish Radar" data-ar-html="رادار التصيّد">Phish Radar</p><i class="ln"></i><i class="ln ln--short"></i>
+            <p class="r-item" data-en-html="Split API" data-ar-html="واجهة Split">Split API</p><i class="ln ln--short"></i>
+          </div>
+          <div class="r-block r-skills" data-block="skills">
+            <p class="r-h" data-en-html="Skills" data-ar-html="المهارات">Skills</p>
+            <p class="r-tags" dir="ltr"><span>TypeScript</span><span>React</span><span>Python</span><span>Docker</span><span>Linux</span><span>Figma</span></p>
+          </div>
+          <div class="r-block r-certs" data-block="certs">
+            <p class="r-h" data-en-html="Certificates" data-ar-html="الشهادات">Certificates</p>
+            <p class="r-item">Cloud Practitioner</p><p class="r-item">Security+</p>
+          </div>
+          <div class="r-block r-edu" data-block="edu">
+            <p class="r-h" data-en-html="Education" data-ar-html="التعليم">Education</p>
+            <i class="ln"></i><i class="ln ln--short"></i>
+          </div>
+        </div>
       </div>
+    </section>
 
-    </div>
-
-  </section>
-
-  <ul class="landing-highlights" aria-label="What you can do with Deviloq" data-en-al="What you can do with Deviloq" data-ar-al="ما يمكنك فعله في ديفيلوك">
-    <li><strong data-en-html="Show your work" data-ar-html="اعرض أعمالك">Show your work</strong><span data-en-html="Projects, labs, and skills in one profile" data-ar-html="المشاريع والمختبرات والمهارات في ملف واحد">Projects, labs, and skills in one profile</span></li>
-    <li><strong data-en-html="Record your progress" data-ar-html="وثّق تقدّمك">Record your progress</strong><span data-en-html="Learning notes, goals, and credentials" data-ar-html="ملاحظات التعلّم والأهداف والشهادات">Learning notes, goals, and credentials</span></li>
-    <li><strong data-en-html="Share what matters" data-ar-html="شارك ما يهم">Share what matters</strong><span data-en-html="A public link and an exportable resume" data-ar-html="رابط عام وسيرة ذاتية قابلة للتصدير">A public link and an exportable resume</span></li>
-  </ul>
-
-
-  <section class="landing-tech-showcase" aria-labelledby="landingTechTitle">
-    <div class="landing-section-heading">
-      <div class="landing-kicker" data-en-html="TECHNOLOGIES ACROSS THE STACK" data-ar-html="تقنيات لكل المجالات">TECHNOLOGIES ACROSS THE STACK</div>
-      <h2 id="landingTechTitle" data-en-html="Built for every kind of builder." data-ar-html="مصممة لكل بانٍ.">Built for every kind of builder.</h2>
-      <p data-en-html="Build your portfolio around the tools and technologies you use." data-ar-html="ابنِ بورتفوليوك حول الأدوات والتقنيات التي تستخدمها.">Build your portfolio around the tools and technologies you use.</p>
-    </div>
-
-    <div class="tech-marquee" id="landingTechMarquee" aria-label="Technology ecosystem" data-en-al="Technology ecosystem" data-ar-al="منظومة التقنيات">
-      <div class="tech-marquee-row tech-marquee-row-one" data-marquee-row="programming"></div>
-      <div class="tech-marquee-row tech-marquee-row-two" data-marquee-row="backend"></div>
-      <div class="tech-marquee-row tech-marquee-row-three" data-marquee-row="tools"></div>
-    </div>
-  </section>
-
-
-  <section class="landing-studio" id="portfolioStudio" aria-labelledby="landingStudioTitle">
-    <div class="landing-studio-copy">
-      <div class="landing-kicker" data-en-html="YOUR SPACE ON THE INTERNET" data-ar-html="مساحتك على الإنترنت">YOUR SPACE ON THE INTERNET</div>
-      <h2 id="landingStudioTitle" data-en-html='Your work deserves<br><span>a home of its own.</span>' data-ar-html='عملك يستحق<br><span>مساحة تليق به.</span>'>Your work deserves<br><span>a home of its own.</span></h2>
-      <p data-en-html="A project you shipped. A lesson that clicked. A milestone you earned. Bring them together in a portfolio that grows with you." data-ar-html="مشروع أنجزته. درس فهمته. إنجاز حققته. اجمعها في بورتفوليو ينمو معك.">A project you shipped. A lesson that clicked. A milestone you earned. Bring them together in a portfolio that grows with you.</p>
-      <ul class="landing-studio-benefits">
-        <li><span aria-hidden="true">01</span><div><strong data-en-html="Start with your story" data-ar-html="ابدأ بقصتك">Start with your story</strong><p data-en-html="Your bio, your skills, your next chapter." data-ar-html="نبذتك ومهاراتك وفصلك القادم.">Your bio, your skills, your next chapter.</p></div></li>
-        <li><span aria-hidden="true">02</span><div><strong data-en-html="Make it feel like you" data-ar-html="اجعله يشبهك">Make it feel like you</strong><p data-en-html="Choose a theme and arrange your sections." data-ar-html="اختر ثيمًا ورتب أقسامك.">Choose a theme and arrange your sections.</p></div></li>
-        <li><span aria-hidden="true">03</span><div><strong data-en-html="One link. Your whole journey." data-ar-html="رابط واحد. رحلتك كاملة.">One link. Your whole journey.</strong><p data-en-html="A public page ready to share when you are." data-ar-html="صفحة عامة جاهزة للمشاركة متى جهزت.">A public page ready to share when you are.</p></div></li>
-      </ul>
-      <button type="button" class="platform-button" onclick="openDemoPortfolio()" data-en-html='Explore an example portfolio <span aria-hidden="true">↗</span>' data-ar-html='استكشف مثالًا لبورتفوليو <span aria-hidden="true">↗</span>'>Explore an example portfolio <span aria-hidden="true">↗</span></button>
-    </div>
-    <div class="landing-studio-demo" data-preview-tone="emerald">
-      <div class="landing-studio-toolbar">
-        <span><span class="studio-status-dot" aria-hidden="true"></span> <span data-en-html="PORTFOLIO PREVIEW" data-ar-html="معاينة بورتفوليو">PORTFOLIO PREVIEW</span></span>
-        <span class="studio-demo-label" data-en-html="Example" data-ar-html="مثال">Example</span>
+    <!-- 4. Community -->
+    <section class="community" id="explore-community" aria-labelledby="lgCommunityTitle">
+      <div class="community-head">
+        <h2 id="lgCommunityTitle" data-en-html="Every builder gets a page of their own." data-ar-html="لكل مطوّر صفحته الخاصة.">Every builder gets a page of their own.</h2>
+        <div class="ring-controls">
+          <button type="button" class="icon-btn" id="lgRingPrev" aria-label="Previous portfolios" data-en-al="Previous portfolios" data-ar-al="البورتفوليوهات السابقة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="icon-btn" id="lgRingNext" aria-label="Next portfolios" data-en-al="Next portfolios" data-ar-al="البورتفوليوهات التالية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
       </div>
-      <div class="landing-studio-window">
-        <div class="studio-window-path">~/you/README.md <span aria-hidden="true">↗</span></div>
-        <div class="studio-profile-heading"><div class="studio-avatar" aria-hidden="true">&lt;/&gt;</div><div><h3 data-en-html="Your next chapter." data-ar-html="فصلك القادم.">Your next chapter.</h3><p data-en-html="@you · Developer &amp; lifelong learner" data-ar-html="@you · مطور ومتعلم دائم">@you · Developer &amp; lifelong learner</p></div></div>
-        <p class="studio-profile-bio" data-en-html="Building useful things. Learning something new.<br>Documenting the journey along the way." data-ar-html="أبني أشياء مفيدة. أتعلم شيئًا جديدًا.<br>أوثق الرحلة أولًا بأول.">Building useful things. Learning something new.<br>Documenting the journey along the way.</p>
-        <div class="studio-tech-pills"><span>JavaScript</span><span>Linux</span><span>GitHub</span></div>
-        <div class="studio-project"><div class="studio-mini-label"><span data-en-html="01 / PROJECT" data-ar-html="01 / مشروع">01 / PROJECT</span><span aria-hidden="true">↗</span></div><h4 data-en-html="Something worth sharing" data-ar-html="شيء يستحق المشاركة">Something worth sharing</h4><p data-en-html="Give your ideas a place to live." data-ar-html="امنح أفكارك مكانًا تعيش فيه.">Give your ideas a place to live.</p><div class="studio-code-lines" aria-hidden="true"><i></i><i></i><i></i></div></div>
-        <div class="studio-note"><span aria-hidden="true">↳</span><div><strong data-en-html="Today I learned" data-ar-html="تعلمت اليوم">Today I learned</strong><p data-en-html="Small discoveries become a bigger story." data-ar-html="الاكتشافات الصغيرة تصنع قصة أكبر.">Small discoveries become a bigger story.</p></div><span class="studio-note-tag">TIL</span></div>
-        <div class="studio-typing-line" dir="ltr" aria-hidden="true"><span class="studio-typing-prompt">$</span><span class="studio-typing-text"></span><span class="studio-typing-caret"></span></div>
+      <div class="ring-viewport" id="lgRingViewport" role="region" aria-label="Example portfolios" data-en-al="Example portfolios" data-ar-al="بورتفوليوهات تجريبية">
+        <div class="ring3d" id="lgRing3d" aria-hidden="true"></div>
       </div>
-      <div class="studio-palette" role="group" aria-label="Preview accent color" data-en-al="Preview accent color" data-ar-al="لون المعاينة">
-        <span data-en-html="Try a different mood" data-ar-html="جرّب طابعًا مختلفًا">Try a different mood</span>
-        <button type="button" class="studio-swatch studio-swatch-emerald" aria-label="Emerald preview" data-en-al="Emerald preview" data-ar-al="معاينة باللون الزمردي" aria-pressed="true" onclick="setLandingStudioTone('emerald')"></button>
-        <button type="button" class="studio-swatch studio-swatch-blue" aria-label="Blue preview" data-en-al="Blue preview" data-ar-al="معاينة باللون الأزرق" aria-pressed="false" onclick="setLandingStudioTone('blue')"></button>
-        <button type="button" class="studio-swatch studio-swatch-purple" aria-label="Purple preview" data-en-al="Purple preview" data-ar-al="معاينة باللون البنفسجي" aria-pressed="false" onclick="setLandingStudioTone('purple')"></button>
+      <div class="ring-foot">
+        <p class="ring-hint" data-en-html="These cards are examples, not real accounts. Drag to browse them." data-ar-html="هذه البطاقات أمثلة وليست حسابات حقيقية. اسحب لتصفحها.">These cards are examples, not real accounts. Drag to browse them.</p>
+        <a class="btn btn--ghost btn--sm" href="?view=community" data-en-html="Browse real portfolios" data-ar-html="تصفّح بورتفوليوهات حقيقية">Browse real portfolios</a>
       </div>
-    </div>
-  </section>
-
-
-  <section class="landing-features-section" aria-labelledby="landingFeaturesTitle">
-    <div class="landing-section-heading">
-      <div class="landing-kicker" data-en-html="YOUR JOURNEY, ONE PLACE" data-ar-html="رحلتك في مكان واحد">YOUR JOURNEY, ONE PLACE</div>
-      <h2 id="landingFeaturesTitle" data-en-html="More than a portfolio." data-ar-html="أكثر من بورتفوليو.">More than a portfolio.</h2>
-      <p data-en-html="Turn your work, learning, and progress into a story people remember." data-ar-html="حوّل أعمالك وتعلمك وتقدمك إلى قصة لا تُنسى.">Turn your work, learning, and progress into a story people remember.</p>
-    </div>
-
-    <div class="platform-features" aria-label="Platform features" data-en-al="Platform features" data-ar-al="ميزات المنصة">
-
-    <article class="platform-feature-card">
-      <span class="platform-feature-icon">⌘</span>
-      <span class="platform-feature-number">01</span>
-      <h3 data-en-html="Projects" data-ar-html="المشاريع">Projects</h3>
-      <p data-en-html="Show the work you build and the technologies behind it." data-ar-html="اعرض أعمالك والتقنيات وراءها.">Show the work you build and the technologies behind it.</p>
-    </article>
-
-    <article class="platform-feature-card">
-      <span class="platform-feature-icon">◇</span>
-      <span class="platform-feature-number">02</span>
-      <h3 data-en-html="Labs" data-ar-html="المختبرات">Labs</h3>
-      <p data-en-html="Document practical cybersecurity and development experiments." data-ar-html="وثّق تجارب الأمن السيبراني والتطوير العملية.">Document practical cybersecurity and development experiments.</p>
-    </article>
-
-    <article class="platform-feature-card">
-      <span class="platform-feature-icon">↗</span>
-      <span class="platform-feature-number">03</span>
-      <h3 data-en-html="Learning Log" data-ar-html="سجل التعلم">Learning Log</h3>
-      <p data-en-html="Publish short TIL notes and share direct links." data-ar-html="انشر ملاحظات قصيرة وشارك روابطها.">Publish short TIL notes and share direct links.</p>
-    </article>
-
-    <article class="platform-feature-card">
-      <span class="platform-feature-icon">✓</span>
-      <span class="platform-feature-number">04</span>
-      <h3 data-en-html="Certificates" data-ar-html="الشهادات">Certificates</h3>
-      <p data-en-html="Upload achievements and organize them by category." data-ar-html="ارفع إنجازاتك ونظمها حسب الفئة.">Upload achievements and organize them by category.</p>
-    </article>
-
-    <article class="platform-feature-card">
-      <span class="platform-feature-icon">◫</span>
-      <span class="platform-feature-number">05</span>
-      <h3 data-en-html="Growth Tracking" data-ar-html="تتبع النمو">Growth Tracking</h3>
-      <p data-en-html="Track your roadmap, monthly goals and learning resources." data-ar-html="تتبع خارطة طريقك وأهدافك الشهرية ومصادرك.">Track your roadmap, monthly goals and learning resources.</p>
-    </article>
-
-    </div>
-  </section>
-
+    </section>
 
   <section class="landing-updates" id="platformUpdates" aria-labelledby="platformUpdatesTitle">
     <div class="landing-section-heading">
-      <div class="landing-kicker" data-en-html="WHAT'S NEW" data-ar-html="الجديد أولًا بأول">WHAT'S NEW</div>
       <h2 id="platformUpdatesTitle" data-en-html="Always moving forward." data-ar-html="نتقدم دائمًا.">Always moving forward.</h2>
       <p data-en-html="The latest additions, improvements and changes to Deviloq." data-ar-html="أحدث الإضافات والتحسينات والتغييرات في Deviloq.">The latest additions, improvements and changes to Deviloq.</p>
     </div>
     <!-- Add new release notes here, newest first. -->
     <div class="release-list" id="releaseList">
       <article class="release-entry">
-        <div class="release-date"><time datetime="2026-09-30">Sep 30, 2026</time><span data-en-html="Portfolio update" data-ar-html="تحديث البورتفوليو">Portfolio update</span><span class="release-latest" data-en-html="LATEST" data-ar-html="الأحدث">LATEST</span></div>
+        <div class="release-date"><time datetime="2026-12-23">Dec 23, 2026</time><span data-en-html="Resume update" data-ar-html="تحديث السيرة الذاتية">Resume update</span><span class="release-latest" data-en-html="Latest" data-ar-html="الأحدث">Latest</span></div>
+        <div><h3 data-en-html="v2.4.0 — Several resumes and a safer app" data-ar-html="v2.4.0 — عدة سير ذاتية وتطبيق أكثر أمانًا">v2.4.0 — Several resumes and a safer app</h3><p data-en-html="Keep up to 10 resumes, each with its own language, template and chosen portfolio items, and pick the one visitors see. The Android app saves files where you choose and prints Arabic resumes to PDF. Links and private files are better protected." data-ar-html="احتفظ بما يصل إلى 10 سير ذاتية، لكل منها لغتها وقالبها وعناصرها المختارة من البورتفوليو، واختر السيرة التي يراها الزوار. يحفظ تطبيق أندرويد الملفات حيث تختار ويطبع السير العربية بصيغة PDF. حماية أفضل للروابط والملفات الخاصة.">Keep up to 10 resumes, each with its own language, template and chosen portfolio items, and pick the one visitors see. The Android app saves files where you choose and prints Arabic resumes to PDF. Links and private files are better protected.</p><div class="release-tags"><span>v2.4.0</span><span data-en-html="Resume" data-ar-html="السيرة الذاتية">Resume</span><span data-en-html="Android" data-ar-html="أندرويد">Android</span><span data-en-html="Security" data-ar-html="الأمان">Security</span></div></div>
+      </article>
+      <article class="release-entry release-history-item" hidden>
+        <div class="release-date"><time datetime="2026-09-30">Sep 30, 2026</time><span data-en-html="Portfolio update" data-ar-html="تحديث البورتفوليو">Portfolio update</span></div>
         <div><h3 data-en-html="v2.3.8 — Simpler mobile dashboard and linked certificates" data-ar-html="v2.3.8 — لوحة جوال أبسط وروابط للشهادات">v2.3.8 — Simpler mobile dashboard and linked certificates</h3><p data-en-html="The mobile dashboard brings its common tasks to the top and removes duplicate section navigation. Certificates can now use a public HTTPS link instead of an uploaded file, and the link is clickable in Resume Studio and exported CVs." data-ar-html="أصبحت مهام لوحة التحكم الأساسية قريبة في أعلى شاشة الجوال مع إزالة قائمة الأقسام المكررة. يمكن إضافة الشهادة برابط HTTPS عام بدل رفع ملف، ويظهر الرابط قابلًا للنقر في استوديو السيرة وملف CV المُصدّر.">The mobile dashboard brings its common tasks to the top and removes duplicate section navigation. Certificates can now use a public HTTPS link instead of an uploaded file, and the link is clickable in Resume Studio and exported CVs.</p><div class="release-tags"><span>v2.3.8</span><span data-en-html="Mobile dashboard" data-ar-html="لوحة الجوال">Mobile dashboard</span><span data-en-html="Certificates" data-ar-html="الشهادات">Certificates</span><span data-en-html="Resume" data-ar-html="السيرة الذاتية">Resume</span></div></div>
       </article>
       <article class="release-entry release-history-item" hidden>
@@ -520,7 +633,6 @@
 
   <section class="landing-faq" aria-labelledby="landingFaqTitle">
     <div class="landing-section-heading">
-      <div class="landing-kicker" data-en-html="BEFORE YOU BUILD" data-ar-html="قبل أن تبني">BEFORE YOU BUILD</div>
       <h2 id="landingFaqTitle" data-en-html='A few things<br>you might be wondering.' data-ar-html='أسئلة<br>قد تخطر ببالك.'>A few things<br>you might be wondering.</h2>
       <p data-en-html="Less setup. More room for your work." data-ar-html="إعداد أقل، ومساحة أكبر لأعمالك.">Less setup. More room for your work.</p>
     </div>
@@ -532,21 +644,18 @@
     </div>
   </section>
 
-  <section class="landing-final-cta" aria-labelledby="landingFinalTitle">
-    <div class="final-orb final-orb-one" aria-hidden="true"></div>
-    <div class="final-orb final-orb-two" aria-hidden="true"></div>
-    <div class="landing-kicker" data-en-html='READY TO SHARE?' data-ar-html='هل أنت مستعد للمشاركة؟'>READY TO SHARE?</div>
-    <h2 id="landingFinalTitle" data-en-html='You build the work.<br><span>Give it a place to shine.</span>' data-ar-html='أنت تبني العمل.<br><span>امنحه مكانًا يتألق فيه.</span>'>You build the work.<br><span>Give it a place to shine.</span></h2>
-    <p data-en-html="You do not need a finished journey to start sharing it." data-ar-html="لا تحتاج رحلة مكتملة لتبدأ مشاركتها.">You do not need a finished journey to start sharing it.</p>
-    <div class="landing-actions">
-      <button type="button" class="platform-button primary" id="landingFinalPrimaryAction" onclick="handleLandingPrimaryAction()" data-en-html='Create your portfolio <span aria-hidden="true">↗</span>' data-ar-html='أنشئ بورتفوليوك <span aria-hidden="true">↗</span>'>Create your portfolio <span aria-hidden="true">↗</span></button>
-      <button type="button" class="platform-button secondary" onclick="openDemoPortfolio()" data-en-html="Explore an example" data-ar-html="استكشف مثالًا">Explore an example</button>
+  <section class="g-start" id="lgStart" aria-labelledby="landingFinalTitle">
+    <svg class="g-mark g-mark--big" id="lgBigMark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><rect class="g-mark-stem" x="5" y="6" width="8" height="28" rx="2.5"/><path class="g-mark-bowl" d="M16 6a14 14 0 0 1 0 28v-7a7 7 0 0 0 0-14z"/><circle class="g-mark-spark" cx="18.6" cy="20" r="2.9"/></svg>
+    <h2 id="landingFinalTitle" class="morph-title" data-en-html="Start with one project." data-ar-html="ابدأ بمشروع واحد.">Start with one project.</h2>
+    <p data-en-html="Add labs, notes and certificates when you are ready. Your link stays the same." data-ar-html="أضف المختبرات والملاحظات والشهادات متى شئت، ويبقى رابطك كما هو.">Add labs, notes and certificates when you are ready. Your link stays the same.</p>
+    <div class="cta-row cta-row--center">
+      <button type="button" class="btn btn--solid btn--lg" id="landingFinalPrimaryAction" onclick="handleLandingPrimaryAction()" data-en-html="Create your portfolio" data-ar-html="أنشئ بورتفوليوك">Create your portfolio</button>
+      <a class="btn btn--ghost btn--lg" href="?view=community" data-en-html="Browse the community" data-ar-html="تصفّح المجتمع">Browse the community</a>
     </div>
   </section>
 
   <section class="landing-contact-section" id="landingContact" aria-labelledby="landingContactHeading">
     <div class="landing-contact-intro">
-      <div class="landing-kicker" data-en-html="LET'S BUILD SOMETHING BETTER" data-ar-html="لنبنِ شيئًا أفضل">LET'S BUILD SOMETHING BETTER</div>
       <h2 id="landingContactHeading" data-en-html="Let's Connect<span>.</span>" data-ar-html="لنتواصل<span>.</span>">Let's Connect<span>.</span></h2>
       <p data-en-html="Have a question about Deviloq, an idea for a feature, or feedback to share? We'd love to hear from you." data-ar-html="عندك سؤال عن Deviloq أو فكرة لميزة أو ملاحظات؟ يسعدنا سماعك.">Have a question about Deviloq, an idea for a feature, or feedback to share? We'd love to hear from you.</p>
       <div class="landing-contact-topics"><span data-en-html="Platform questions" data-ar-html="أسئلة المنصة">Platform questions</span><span data-en-html="Feature ideas" data-ar-html="أفكار لميزات">Feature ideas</span><span data-en-html="Feedback" data-ar-html="ملاحظات">Feedback</span></div>
@@ -669,7 +778,7 @@
 
   <footer class="platform-footer landing-platform-footer">
     <div class="platform-footer-brand">
-      <strong class="footer-brand-lockup"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span>DEVILOQ</span></strong>
+      <strong class="footer-brand-lockup"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span>deviloq</span></strong>
       <p data-en-html="Build. Learn. Share. Grow." data-ar-html="ابنِ. تعلّم. شارك. انمُ.">Build. Learn. Share. Grow.</p>
     </div>
 
@@ -691,7 +800,7 @@
 
     <div class="platform-footer-bottom">
       <span>© 2026 Deviloq</span>
-      <span>Deviloq v2.3.8</span>
+      <span>Deviloq v2.4.0</span>
     </div>
   </footer>
 
@@ -704,7 +813,7 @@
 <div class="platform-screen community-screen" id="communityView" hidden>
   <header class="platform-header community-header">
     <button type="button" class="platform-button" onclick="navigateToLanding()" data-en-html="← Home" data-ar-html="الرئيسية →">← Home</button>
-    <a class="platform-logo" href="/" aria-label="Deviloq home" data-en-al="Deviloq home" data-ar-al="الصفحة الرئيسية لديفيلوك"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="34" height="34"><span class="platform-logo-word">DEVILOQ</span></a>
+    <a class="platform-logo" href="/" aria-label="Deviloq home" data-en-al="Deviloq home" data-ar-al="الصفحة الرئيسية لديفيلوك"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="34" height="34"><span class="platform-logo-word">deviloq</span></a>
     <div class="platform-header-actions">
       <button type="button" class="platform-button" data-account-control hidden onclick="openAccountSettings()" data-en-html="Account Settings" data-ar-html="إعدادات الحساب">Account Settings</button>
       <button type="button" class="platform-button" data-platform-admin hidden onclick="openPlatformAdmin()" data-en-html="Admin Dashboard" data-ar-html="لوحة إدارة المنصة">Admin Dashboard</button>
@@ -716,11 +825,11 @@
   </header>
   <main class="community-main" id="communityMain" tabindex="-1">
     <section class="featured-portfolios-section" aria-labelledby="featuredPortfolioHeading">
-      <div class="landing-section-heading featured-heading"><div><div class="landing-kicker" data-en-html="COMMUNITY" data-ar-html="المجتمع">COMMUNITY</div><h1 id="featuredPortfolioHeading" data-en-html="Discover portfolios." data-ar-html="اكتشف الملفات الشخصية.">Discover portfolios.</h1><p data-en-html="Explore public work, learning journeys, and technical interests from the Deviloq community." data-ar-html="استكشف الأعمال العامة ومسارات التعلم والاهتمامات التقنية لأعضاء مجتمع ديفيلوك.">Explore public work, learning journeys, and technical interests from the Deviloq community.</p></div></div>
+      <div class="landing-section-heading featured-heading"><div><h1 id="featuredPortfolioHeading" data-en-html="Discover portfolios." data-ar-html="اكتشف الملفات الشخصية.">Discover portfolios.</h1><p data-en-html="Explore public work, learning journeys, and technical interests from the Deviloq community." data-ar-html="استكشف الأعمال العامة ومسارات التعلم والاهتمامات التقنية لأعضاء مجتمع ديفيلوك.">Explore public work, learning journeys, and technical interests from the Deviloq community.</p></div></div>
       <div class="featured-portfolio-grid" id="featuredPortfolioGrid"></div><p class="user-search-message" id="featuredPortfolioMessage" role="status" aria-live="polite"></p>
     </section>
     <section class="user-directory" aria-labelledby="communityDirectoryHeading">
-      <div class="user-directory-heading"><div><div class="landing-kicker" data-en-html="PORTFOLIO DIRECTORY" data-ar-html="دليل الملفات الشخصية">PORTFOLIO DIRECTORY</div><h2 id="communityDirectoryHeading" data-en-html="Find a builder." data-ar-html="ابحث عن مبدع.">Find a builder.</h2><p data-en-html="Search by username or display name, then narrow the results." data-ar-html="ابحث باسم المستخدم أو الاسم الظاهر، ثم صفِّ النتائج.">Search by username or display name, then narrow the results.</p></div></div>
+      <div class="user-directory-heading"><div><h2 id="communityDirectoryHeading" data-en-html="Find a builder." data-ar-html="ابحث عن مبدع.">Find a builder.</h2><p data-en-html="Search by username or display name, then narrow the results." data-ar-html="ابحث باسم المستخدم أو الاسم الظاهر، ثم صفِّ النتائج.">Search by username or display name, then narrow the results.</p></div></div>
       <div class="user-search-controls">
         <label class="user-search-box" for="userSearchInput"><span aria-hidden="true">⌕</span><input type="search" id="userSearchInput" maxlength="80" autocomplete="off" placeholder="Search username or display name" data-en-ph="Search username or display name" data-ar-ph="ابحث باسم المستخدم أو الاسم الظاهر" oninput="handleUserSearchInput(this.value)"></label>
         <label><span data-en-html="Specialty" data-ar-html="التخصص">Specialty</span><select id="userSpecialtyFilter" onchange="handleDirectoryFilterChange()"><option value="" data-en-html="All specialties" data-ar-html="كل التخصصات">All specialties</option><option value="cybersecurity" data-en-html="Cybersecurity" data-ar-html="الأمن السيبراني">Cybersecurity</option><option value="frontend" data-en-html="Frontend" data-ar-html="تطوير الواجهات">Frontend</option><option value="backend" data-en-html="Backend" data-ar-html="تطوير الخلفية">Backend</option><option value="fullstack" data-en-html="Full Stack" data-ar-html="التطوير الشامل">Full Stack</option><option value="mobile" data-en-html="Mobile" data-ar-html="تطبيقات الجوال">Mobile</option><option value="data_ai" data-en-html="Data &amp; AI" data-ar-html="البيانات والذكاء الاصطناعي">Data &amp; AI</option><option value="devops_cloud" data-en-html="DevOps &amp; Cloud" data-ar-html="ديف أوبس والسحابة">DevOps &amp; Cloud</option><option value="other" data-en-html="Other" data-ar-html="أخرى">Other</option></select></label>
@@ -759,7 +868,7 @@
     <div class="platform-card-header">
       <div class="brand-lockup auth-brand" aria-label="Deviloq">
         <img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="38" height="38">
-        <span>DEVILOQ</span>
+        <span>deviloq</span>
       </div>
 
       <h1 id="authHeading">
@@ -1027,7 +1136,7 @@
 
     <div class="platform-card-header">
       <div class="landing-kicker">
-        FIRST-TIME SETUP
+        First-time setup
       </div>
 
       <h1>Create Your Portfolio</h1>
@@ -1222,7 +1331,7 @@
 
     <aside class="onboarding-live-preview" aria-label="Live portfolio preview">
       <div class="onboarding-preview-label">
-        <span>LIVE PORTFOLIO PREVIEW</span>
+        <span>Live portfolio preview</span>
         <i aria-hidden="true"></i>
       </div>
 
@@ -1265,8 +1374,8 @@
 >
 
   <div class="platform-card">
-    <div class="landing-kicker" id="notFoundEyebrow" data-en-html="404 / PORTFOLIO" data-ar-html="404 / البورتفوليو">
-      404 / PORTFOLIO
+    <div class="landing-kicker" id="notFoundEyebrow" data-en-html="Error 404" data-ar-html="خطأ 404">
+      Error 404
     </div>
 
     <div class="platform-card-header">
@@ -1333,7 +1442,7 @@
     id="portfolioLogo"
   >
     <span>>_</span>
-    YOUR.DEV
+    your.dev
   </div>
 
 
@@ -1445,117 +1554,188 @@
 
 
 <div
-  class="dashboard-bar"
+  class="dashboard-bar ws"
   id="dashboardBar"
+  aria-labelledby="dashboardWelcome"
   hidden
 >
+  <svg class="ws-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="wsi-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="wsi-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="wsi-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="wsi-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></symbol>
+    <symbol id="wsi-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="wsi-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+    <symbol id="wsi-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="wsi-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 7.6 7 9.5 4-1.9 7-5.2 7-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="wsi-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="wsi-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+    <symbol id="wsi-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="wsi-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </svg>
 
-  <div class="dashboard-bar-top">
-
-    <div>
-      <div class="section-small-title">
-        OWNER DASHBOARD
-      </div>
-
-      <h2 id="dashboardWelcome">
-        Manage Your Portfolio
-      </h2>
-
-      <span
-        class="growth-status"
-        id="accountRoleBadge"
-      >
-        Portfolio Owner
-      </span>
-
-      <p>
-        Manage your public page and account from one place.
+  <div class="ws-head">
+    <div class="ws-title">
+      <h2 id="dashboardWelcome">Manage your portfolio</h2>
+      <p class="ws-status">
+        <span class="growth-status ws-role" id="accountRoleBadge">Portfolio Owner</span>
+        <span class="ws-visibility" id="wsVisibility"></span>
       </p>
     </div>
-
+    <div class="ws-actions">
+      <button type="button" class="ws-search" id="wsSearchButton" onclick="openCommandPalette()" aria-keyshortcuts="Control+K Meta+K" aria-haspopup="dialog" aria-controls="commandPalette">
+        <svg class="ws-i" aria-hidden="true"><use href="#wsi-search"/></svg>
+        <span data-en-html="Search or jump to" data-ar-html="ابحث أو انتقل إلى">Search or jump to</span>
+        <kbd class="ws-kbd" aria-hidden="true">Ctrl K</kbd>
+      </button>
+      <details class="ws-add" id="dashboardMobileCreate">
+        <summary class="ws-btn ws-btn--solid"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg><span data-en-html="Add content" data-ar-html="إضافة محتوى">Add content</span></summary>
+        <div class="ws-add-menu">
+          <div class="ws-add-group" role="group" aria-labelledby="wsAddWork">
+            <p id="wsAddWork" data-en-html="Work" data-ar-html="الأعمال">Work</p>
+            <button type="button" data-kind="project" onclick="openItemEditor('project')" data-en-html="Project" data-ar-html="مشروع">Project</button>
+            <button type="button" data-kind="lab" onclick="openItemEditor('lab')" data-en-html="Lab" data-ar-html="مختبر">Lab</button>
+          </div>
+          <div class="ws-add-group" role="group" aria-labelledby="wsAddLearn">
+            <p id="wsAddLearn" data-en-html="Learning" data-ar-html="التعلّم">Learning</p>
+            <button type="button" data-kind="note" onclick="openLearningPostEditor()" data-en-html="Learning post" data-ar-html="منشور تعلّم">Learning post</button>
+            <button type="button" data-kind="note" onclick="openCurrentLearningEditor()" data-en-html="Learning focus" data-ar-html="مجال تعلّم">Learning focus</button>
+            <button type="button" data-kind="note" onclick="openKnowledgeEditor()" data-en-html="Knowledge topic" data-ar-html="موضوع معرفة">Knowledge topic</button>
+          </div>
+          <div class="ws-add-group" role="group" aria-labelledby="wsAddGrow">
+            <p id="wsAddGrow" data-en-html="Growth" data-ar-html="التطوّر">Growth</p>
+            <button type="button" data-kind="goal" onclick="openGrowthItemEditor('goal')" data-en-html="Monthly goal" data-ar-html="هدف شهري">Monthly goal</button>
+            <button type="button" data-kind="goal" onclick="openGrowthItemEditor('roadmap')" data-en-html="Roadmap step" data-ar-html="خطوة في الخارطة">Roadmap step</button>
+            <button type="button" data-kind="goal" onclick="openGrowthItemEditor('resource')" data-en-html="Resource" data-ar-html="مورد">Resource</button>
+          </div>
+          <div class="ws-add-group" role="group" aria-labelledby="wsAddCred">
+            <p id="wsAddCred" data-en-html="Credentials" data-ar-html="الإنجازات">Credentials</p>
+            <button type="button" data-kind="cert" onclick="openCertificateForm()" data-en-html="Certificate" data-ar-html="شهادة">Certificate</button>
+            <button type="button" data-kind="cert" onclick="openProfileEntryEditor('education')" data-en-html="Education" data-ar-html="مؤهل دراسي">Education</button>
+            <button type="button" data-kind="cert" onclick="openProfileEntryEditor('achievement')" data-en-html="Badge" data-ar-html="شارة">Badge</button>
+            <button type="button" data-kind="cert" onclick="openProfileEntryEditor('testimonial')" data-en-html="Testimonial" data-ar-html="توصية">Testimonial</button>
+          </div>
+        </div>
+      </details>
+      <button type="button" class="ws-btn" onclick="viewMyPortfolio()"><svg class="ws-i" aria-hidden="true"><use href="#wsi-eye"/></svg><span data-en-html="View portfolio" data-ar-html="عرض البورتفوليو">View portfolio</span></button>
+      <button type="button" class="ws-btn" onclick="openSharePortfolioModal()"><svg class="ws-i" aria-hidden="true"><use href="#wsi-share"/></svg><span data-en-html="Share" data-ar-html="مشاركة">Share</span></button>
+      <div class="ws-icons">
+        <button type="button" class="ws-icon-btn notification-bell" data-account-control data-notification-bell aria-label="Notifications" aria-expanded="false" aria-haspopup="dialog" aria-controls="notificationsDialog" onclick="openNotifications()"><svg class="ws-i" aria-hidden="true"><use href="#wsi-bell"/></svg><span class="notification-badge" data-notification-count hidden></span></button>
+        <button type="button" class="ws-icon-btn" data-account-control onclick="openAccountSettings()" aria-label="Account settings" data-en-al="Account settings" data-ar-al="إعدادات الحساب" title="Account settings"><svg class="ws-i" aria-hidden="true"><use href="#wsi-gear"/></svg></button>
+        <button type="button" class="ws-icon-btn" data-platform-admin hidden onclick="openPlatformAdmin()" aria-label="Admin dashboard" data-en-al="Admin dashboard" data-ar-al="لوحة المسؤول" title="Admin dashboard"><svg class="ws-i" aria-hidden="true"><use href="#wsi-shield"/></svg></button>
+      </div>
+    </div>
   </div>
 
   <p id="ownerActionStatus" class="platform-message" role="status" aria-live="polite"></p>
-  <div class="dashboard-mobile-workspace">
-    <details class="dashboard-mobile-create" id="dashboardMobileCreate">
-      <summary data-en-html="＋ Add content" data-ar-html="＋ إضافة محتوى">＋ Add content</summary>
-      <div class="dashboard-mobile-create-options">
-        <button type="button" onclick="openItemEditor('project')" data-en-html="Project" data-ar-html="مشروع">Project</button>
-        <button type="button" onclick="openCertificateForm()" data-en-html="Certificate" data-ar-html="شهادة">Certificate</button>
-        <button type="button" onclick="openLearningPostEditor()" data-en-html="Learning post" data-ar-html="منشور تعلّم">Learning post</button>
-        <button type="button" onclick="openItemEditor('lab')" data-en-html="Lab" data-ar-html="مختبر">Lab</button>
-      </div>
-    </details>
-    <button type="button" class="platform-button" onclick="openProfileEditor()" data-en-html="Edit profile" data-ar-html="تعديل الملف">Edit profile</button>
-    <button type="button" class="platform-button" onclick="openResumeStudio()" data-en-html="Resume Studio" data-ar-html="استوديو السيرة">Resume Studio</button>
-    <button type="button" class="platform-button" onclick="viewMyPortfolio()" data-en-html="View portfolio" data-ar-html="عرض البورتفوليو">View portfolio</button>
-    <button type="button" class="platform-button" onclick="openSharePortfolioModal()" data-en-html="Share portfolio" data-ar-html="مشاركة البورتفوليو">Share portfolio</button>
-  </div>
-  <h3 class="dashboard-overview-title">Dashboard Overview</h3>
-  <div class="dashboard-insights-grid">
-    <section class="dashboard-insight-card completion-card" aria-labelledby="portfolioCompletionTitle">
-      <div class="dashboard-insight-heading">
-        <div>
-          <span>PORTFOLIO COMPLETION</span>
-          <h3 id="portfolioCompletionTitle">Build a complete story.</h3>
-        </div>
-        <strong id="portfolioCompletionPercent">0%</strong>
-      </div>
 
-      <div class="completion-progress" aria-hidden="true">
-        <span id="portfolioCompletionBar"></span>
-      </div>
+  <div class="ws-grid" id="wsGrid" aria-busy="true">
 
-      <p id="portfolioCompletionSummary">Your portfolio is 0% complete</p>
-      <div class="completion-checklist" id="portfolioCompletionChecklist"></div>
+    <section class="ws-panel ws-steps" aria-labelledby="portfolioCompletionTitle">
+      <div class="ws-panel-head">
+        <h3 id="portfolioCompletionTitle" data-en-html="Profile completeness" data-ar-html="اكتمال الملف الشخصي">Profile completeness</h3>
+        <strong class="ws-figure" id="portfolioCompletionPercent">0%</strong>
+      </div>
+      <div class="ws-gatherbar" id="wsStepsBar"></div>
+      <span id="portfolioCompletionBar" hidden></span>
+      <p class="ws-muted" id="portfolioCompletionSummary"></p>
+      <div class="completion-checklist ws-checklist" id="portfolioCompletionChecklist"></div>
     </section>
 
-    <section class="dashboard-insight-card analytics-card" aria-labelledby="portfolioAnalyticsTitle">
-      <div class="dashboard-insight-heading">
+    <section class="ws-panel ws-mix" aria-labelledby="wsMixTitle">
+      <div class="ws-panel-head">
+        <h3 id="wsMixTitle" data-en-html="What your portfolio holds" data-ar-html="ما يحتويه بورتفوليوك">What your portfolio holds</h3>
+        <span class="ws-figure ws-figure--sm" id="wsMixTotal"></span>
+      </div>
+      <div class="ws-mixbar" id="wsMixBar"></div>
+      <ul class="ws-legend" id="wsMixLegend"></ul>
+    </section>
+
+    <section class="ws-panel ws-views" aria-labelledby="portfolioAnalyticsTitle">
+      <div class="ws-panel-head">
+        <h3 id="portfolioAnalyticsTitle" data-en-html="Views" data-ar-html="المشاهدات">Views</h3>
+      </div>
+      <dl class="ws-totals">
+        <div><dt data-en-html="Portfolio" data-ar-html="البورتفوليو">Portfolio</dt><dd id="analyticsPortfolioViews">0</dd></div>
+        <div><dt data-en-html="Projects" data-ar-html="المشاريع">Projects</dt><dd id="analyticsProjectViews">0</dd></div>
+        <div><dt data-en-html="Learning posts" data-ar-html="منشورات التعلم">Learning posts</dt><dd id="analyticsLearningViews">0</dd></div>
+      </dl>
+      <h4 class="ws-subhead" data-en-html="Most viewed" data-ar-html="الأكثر مشاهدة">Most viewed</h4>
+      <ol class="ws-rank" id="wsTopViewed"></ol>
+      <p hidden id="analyticsMostViewedProject"></p>
+      <p class="analytics-migration-note ws-note" id="analyticsMigrationNote" hidden data-en-html="Portfolio views are unavailable right now. Project activity may still appear." data-ar-html="مشاهدات البورتفوليو غير متاحة الآن. قد يستمر ظهور نشاط المشاريع.">Portfolio views are unavailable right now. Project activity may still appear.</p>
+    </section>
+
+    <section class="ws-panel ws-preview" aria-labelledby="wsPreviewTitle">
+      <div class="ws-panel-head">
+        <h3 id="wsPreviewTitle" data-en-html="Your public page" data-ar-html="صفحتك العامة">Your public page</h3>
+      </div>
+      <div class="ws-identity">
+        <span class="ws-avatar" id="wsAvatar" aria-hidden="true"></span>
         <div>
-          <span>PORTFOLIO ANALYTICS</span>
-          <h3 id="portfolioAnalyticsTitle">See what gets attention.</h3>
+          <strong id="wsIdentityName"></strong>
+          <a class="ws-url" id="wsPublicUrl" href="/" target="_blank" rel="noopener"></a>
         </div>
-        <span class="analytics-live-dot">Activity</span>
       </div>
-
-      <div class="analytics-stat-grid">
-        <div><strong id="analyticsPortfolioViews">0</strong><span>Portfolio Views</span></div>
-        <div><strong id="analyticsProjectViews">0</strong><span>Project Views</span></div>
-        <div><strong id="analyticsLearningViews">0</strong><span>Learning Post Views</span></div>
+      <div class="ws-preview-actions">
+        <button type="button" class="ws-btn ws-btn--sm" onclick="copyMyPortfolioLink(this)"><svg class="ws-i" aria-hidden="true"><use href="#wsi-link"/></svg><span data-en-html="Copy link" data-ar-html="نسخ الرابط">Copy link</span></button>
+        <button type="button" class="ws-btn ws-btn--sm" onclick="openProfileEditor()"><svg class="ws-i" aria-hidden="true"><use href="#wsi-pen"/></svg><span data-en-html="Edit profile" data-ar-html="تعديل الملف">Edit profile</span></button>
+        <button type="button" class="ws-btn ws-btn--sm" onclick="openResumeStudio()"><svg class="ws-i" aria-hidden="true"><use href="#wsi-doc"/></svg><span data-en-html="Resume Studio" data-ar-html="استوديو السيرة">Resume Studio</span></button>
       </div>
+      <details class="ws-visitor" id="wsVisitor">
+        <summary data-en-html="See it as a visitor" data-ar-html="شاهدها كما يراها الزائر">See it as a visitor</summary>
+        <div class="ws-frame" id="wsFrame"></div>
+      </details>
+    </section>
 
-      <div class="analytics-most-viewed">
-        <span>Most Viewed Project</span>
-        <strong id="analyticsMostViewedProject">No project views yet</strong>
+    <section class="ws-panel ws-goals" aria-labelledby="wsGoalsTitle">
+      <div class="ws-panel-head">
+        <h3 id="wsGoalsTitle" data-en-html="Goals and learning" data-ar-html="الأهداف والتعلّم">Goals and learning</h3>
       </div>
+      <div class="ws-goal-cols">
+        <div class="ws-col" id="wsGoalsCol"></div>
+        <div class="ws-col" id="wsRoadmapCol"></div>
+        <div class="ws-col" id="wsLearningCol"></div>
+      </div>
+    </section>
 
-      <p class="analytics-migration-note" id="analyticsMigrationNote" hidden data-en-html="Portfolio views are unavailable right now. Project activity may still appear." data-ar-html="مشاهدات البورتفوليو غير متاحة الآن. قد يستمر ظهور نشاط المشاريع.">
-        Portfolio views are unavailable right now. Project activity may still appear.
-      </p>
+    <section class="ws-panel ws-activity" aria-labelledby="wsActivityTitle">
+      <div class="ws-panel-head">
+        <h3 id="wsActivityTitle" data-en-html="Recent changes" data-ar-html="آخر التغييرات">Recent changes</h3>
+      </div>
+      <ol class="ws-feed" id="wsFeed"></ol>
+      <p class="ws-fineprint" data-en-html="From the dates saved on your content. Deleted items do not appear." data-ar-html="من التواريخ المحفوظة في محتواك. العناصر المحذوفة لا تظهر.">From the dates saved on your content. Deleted items do not appear.</p>
+    </section>
+
+    <section class="ws-panel ws-map" aria-labelledby="wsMapTitle">
+      <div class="ws-panel-head">
+        <h3 id="wsMapTitle" data-en-html="Your rhythm" data-ar-html="إيقاع عملك">Your rhythm</h3>
+        <span class="ws-figure ws-figure--sm" id="wsMapTotal"></span>
+      </div>
+      <div class="ws-heat" id="wsHeat"></div>
+      <p class="ws-muted" id="wsMapSummary"></p>
     </section>
   </div>
 
-  <h3 class="dashboard-quick-actions-heading">Quick Actions</h3>
-  <div class="dashboard-quick-actions"><button type="button" class="platform-button" onclick="openProfileEditor()">Edit Profile</button><button type="button" class="platform-button" onclick="openResumeStudio()">▤ Resume Studio</button><button type="button" class="platform-button" onclick="openSharePortfolioModal()">Share Portfolio</button><button type="button" class="platform-button" onclick="copyMyPortfolioLink(this)">Copy Portfolio Link</button><button type="button" class="platform-button" onclick="viewMyPortfolio()">View Portfolio</button></div>
-  <div class="dashboard-account-actions"><button type="button" class="platform-button" data-account-control onclick="openAccountSettings()">Account Settings</button><button type="button" class="platform-button" data-platform-admin hidden onclick="openPlatformAdmin()">Admin Dashboard</button><button type="button" class="platform-button notification-bell" data-account-control data-notification-bell aria-label="Notifications" aria-expanded="false" aria-haspopup="dialog" aria-controls="notificationsDialog" onclick="openNotifications()"><span aria-hidden="true">🔔</span><span class="notification-badge" data-notification-count hidden></span></button></div>
-  <details class="dashboard-section-tools" id="dashboardSectionTools">
-    <summary><span>Manage Portfolio Sections</span><small>Jump to a section or customize its order</small></summary>
-  <div class="dashboard-shortcuts">
-    <a href="#home">Profile</a>
-    <a href="#projects">Projects</a>
-    <a href="#github-highlights">GitHub</a>
-    <a href="#labs">Labs</a>
-    <a href="#learning-log">Learning Log</a>
-    <a href="#currently-learning">Currently Learning</a>
-    <a href="#education">Education</a>
-    <a href="#achievements">Badges</a>
-    <a href="#testimonials">Testimonials</a>
-    <a href="#growth">Growth Hub</a>
-    <a href="#knowledge">Knowledge Base</a>
-    <a href="#certificates">Certificates</a>
-  </div>
-
+  <details class="ws-sections" id="dashboardSectionTools">
+    <summary>
+      <span data-en-html="All sections" data-ar-html="كل الأقسام">All sections</span>
+      <small data-en-html="Jump to a section, add to it, or change the order" data-ar-html="انتقل إلى قسم، أو أضف إليه، أو غيّر ترتيبه">Jump to a section, add to it, or change the order</small>
+    </summary>
+    <div class="ws-section-list" id="wsSectionList">
+      <div class="ws-section-row"><a href="#home" data-en-html="Profile" data-ar-html="الملف الشخصي">Profile</a><span class="ws-count" data-section-count="home"></span><button type="button" class="ws-row-add" onclick="openProfileEditor()" aria-label="Edit profile" data-en-al="Edit profile" data-ar-al="تعديل الملف الشخصي"><svg class="ws-i" aria-hidden="true"><use href="#wsi-pen"/></svg></button></div>
+      <div class="ws-section-row"><a href="#projects" data-en-html="Projects" data-ar-html="المشاريع">Projects</a><span class="ws-count" data-section-count="projects"></span><button type="button" class="ws-row-add" onclick="openItemEditor('project')" aria-label="Add project" data-en-al="Add project" data-ar-al="إضافة مشروع"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#github-highlights" data-en-html="GitHub" data-ar-html="GitHub">GitHub</a><span class="ws-count" data-section-count="github"></span><button type="button" class="ws-row-add" onclick="openProfileEditor()" aria-label="Connect GitHub in Edit profile" data-en-al="Connect GitHub in Edit profile" data-ar-al="اربط GitHub من تعديل الملف الشخصي"><svg class="ws-i" aria-hidden="true"><use href="#wsi-pen"/></svg></button></div>
+      <div class="ws-section-row"><a href="#labs" data-en-html="Labs" data-ar-html="المختبرات">Labs</a><span class="ws-count" data-section-count="labs"></span><button type="button" class="ws-row-add" onclick="openItemEditor('lab')" aria-label="Add lab" data-en-al="Add lab" data-ar-al="إضافة مختبر"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#learning-log" data-en-html="Learning Log" data-ar-html="سجل التعلم">Learning Log</a><span class="ws-count" data-section-count="learning-log"></span><button type="button" class="ws-row-add" onclick="openLearningPostEditor()" aria-label="Add learning post" data-en-al="Add learning post" data-ar-al="إضافة منشور تعلّم"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#currently-learning" data-en-html="Currently Learning" data-ar-html="أتعلّم حاليًا">Currently Learning</a><span class="ws-count" data-section-count="currently-learning"></span><button type="button" class="ws-row-add" onclick="openCurrentLearningEditor()" aria-label="Add learning focus" data-en-al="Add learning focus" data-ar-al="إضافة مجال تعلّم"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#education" data-en-html="Education" data-ar-html="التعليم">Education</a><span class="ws-count" data-section-count="education"></span><button type="button" class="ws-row-add" onclick="openProfileEntryEditor('education')" aria-label="Add education" data-en-al="Add education" data-ar-al="إضافة مؤهل"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#achievements" data-en-html="Badges" data-ar-html="الشارات">Badges</a><span class="ws-count" data-section-count="achievements"></span><button type="button" class="ws-row-add" onclick="openProfileEntryEditor('achievement')" aria-label="Add badge" data-en-al="Add badge" data-ar-al="إضافة شارة"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#testimonials" data-en-html="Testimonials" data-ar-html="التوصيات">Testimonials</a><span class="ws-count" data-section-count="testimonials"></span><button type="button" class="ws-row-add" onclick="openProfileEntryEditor('testimonial')" aria-label="Add testimonial" data-en-al="Add testimonial" data-ar-al="إضافة توصية"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#growth" data-en-html="Growth Hub" data-ar-html="مركز التطوّر">Growth Hub</a><span class="ws-count" data-section-count="growth"></span><button type="button" class="ws-row-add" onclick="openGrowthItemEditor('goal')" aria-label="Add monthly goal" data-en-al="Add monthly goal" data-ar-al="إضافة هدف شهري"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#knowledge" data-en-html="Knowledge Base" data-ar-html="قاعدة المعرفة">Knowledge Base</a><span class="ws-count" data-section-count="knowledge"></span><button type="button" class="ws-row-add" onclick="openKnowledgeEditor()" aria-label="Add knowledge topic" data-en-al="Add knowledge topic" data-ar-al="إضافة موضوع معرفة"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+      <div class="ws-section-row"><a href="#certificates" data-en-html="Certificates" data-ar-html="الشهادات">Certificates</a><span class="ws-count" data-section-count="certificates"></span><button type="button" class="ws-row-add" onclick="openCertificateForm()" aria-label="Add certificate" data-en-al="Add certificate" data-ar-al="إضافة شهادة"><svg class="ws-i" aria-hidden="true"><use href="#wsi-plus"/></svg></button></div>
+    </div>
   <details class="layout-manager" id="layoutManager">
 
     <summary>
@@ -1601,11 +1781,20 @@
     ></p>
 
   </details>
-
   </details>
-
 </div>
 
+<dialog class="product-dialog ws-cmdk" id="commandPalette" aria-labelledby="commandPaletteTitle">
+  <h2 class="ws-sr" id="commandPaletteTitle" data-en-html="Search and commands" data-ar-html="البحث والأوامر">Search and commands</h2>
+  <div class="ws-cmdk-field">
+    <svg class="ws-i" aria-hidden="true"><use href="#wsi-search"/></svg>
+    <input id="commandPaletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="commandPaletteList" aria-autocomplete="list" autocomplete="off" spellcheck="false" aria-labelledby="commandPaletteTitle" placeholder="Search actions, sections and your content" data-en-ph="Search actions, sections and your content" data-ar-ph="ابحث في الأوامر والأقسام ومحتواك">
+    <button type="button" class="ws-cmdk-close" data-close-dialog aria-label="Close" data-en-al="Close" data-ar-al="إغلاق"><kbd>Esc</kbd></button>
+  </div>
+  <ul class="ws-cmdk-list" id="commandPaletteList" role="listbox" aria-labelledby="commandPaletteTitle"></ul>
+  <p class="ws-cmdk-empty" id="commandPaletteEmpty" role="status" aria-live="polite"></p>
+  <p class="ws-cmdk-hint" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> <span data-en-html="move" data-ar-html="تنقّل">move</span></span><span><kbd>Enter</kbd> <span data-en-html="open" data-ar-html="فتح">open</span></span><span><kbd>Esc</kbd> <span data-en-html="close" data-ar-html="إغلاق">close</span></span></p>
+</dialog>
 
 
 <main id="portfolioMain" tabindex="-1">
@@ -1709,7 +1898,7 @@
 
 
         <div class="hello">
-          ABOUT ME
+          About me
         </div>
 
 
@@ -1883,7 +2072,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      REPOSITORIES
+      Repositories
     </div>
 
 
@@ -1934,7 +2123,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
     hidden
   >
 
-    <div class="section-small-title">OPEN SOURCE</div>
+    <div class="section-small-title">Open source</div>
 
     <div class="dynamic-section-header">
       <div>
@@ -1981,7 +2170,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      CYBERSECURITY
+      Cybersecurity
     </div>
 
 
@@ -2089,7 +2278,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      ACTIVE LEARNING PATH
+      Active learning path
     </div>
 
 
@@ -2139,7 +2328,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      CONTINUOUS GROWTH
+      Continuous growth
     </div>
 
 
@@ -2292,7 +2481,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      PERSONAL WIKI
+      Personal wiki
     </div>
 
 
@@ -2339,7 +2528,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
   ========================================= -->
 
   <section id="education" data-portfolio-section-key="education">
-    <div class="section-small-title">ACADEMIC JOURNEY</div>
+    <div class="section-small-title">Academic journey</div>
     <div class="dynamic-section-header">
       <h2 class="section-title">Education</h2>
       <button type="button" class="add-item-btn admin-only"
@@ -2357,7 +2546,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
   ========================================= -->
 
   <section id="achievements" data-portfolio-section-key="achievements">
-    <div class="section-small-title">MILESTONES</div>
+    <div class="section-small-title">Milestones</div>
     <div class="dynamic-section-header">
       <h2 class="section-title">Achievements & Badges</h2>
       <button type="button" class="add-item-btn admin-only"
@@ -2375,7 +2564,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
   ========================================= -->
 
   <section id="testimonials" data-portfolio-section-key="testimonials">
-    <div class="section-small-title">RECOMMENDATIONS</div>
+    <div class="section-small-title">Recommendations</div>
     <div class="dynamic-section-header">
       <h2 class="section-title">Testimonials</h2>
       <button type="button" class="add-item-btn admin-only"
@@ -2396,7 +2585,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
     <div class="section-small-title">
-      ACHIEVEMENTS
+      Achievements
     </div>
 
 
@@ -2567,7 +2756,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 
       <div class="section-small-title">
-        CONTACT
+        Contact
       </div>
 
 
@@ -2995,14 +3184,14 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
           <h3>Portfolio Theme</h3>
           <p>Choose a visual style without changing your content or layout.</p>
         </div>
-        <span id="portfolioThemeStatus">CYBER</span>
+        <span id="portfolioThemeStatus">Gather</span>
       </div>
 
       <div class="portfolio-theme-picker" id="portfolioThemePicker">
         <label class="portfolio-theme-option" data-theme-option="cyber">
           <input type="radio" name="portfolioTheme" value="cyber" onchange="previewPortfolioTheme(this.value)">
           <span class="theme-swatch theme-swatch-cyber"><i></i><i></i><i></i></span>
-          <strong>Cyber</strong>
+          <strong>Gather</strong>
         </label>
 
         <label class="portfolio-theme-option" data-theme-option="minimal">
@@ -3572,7 +3761,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
     <label for="deleteAccountPassword">Current Password</label>
     <input type="password" id="deleteAccountPassword" autocomplete="current-password">
     <label for="deleteAccountConfirmation">
-      Type <strong id="deleteAccountPhrase">DELETE @username</strong> to confirm
+      <span data-en-html="Type" data-ar-html="اكتب">Type</span> <strong id="deleteAccountPhrase">DELETE @username</strong> <span data-en-html="to confirm" data-ar-html="للتأكيد">to confirm</span>
     </label>
     <input type="text" id="deleteAccountConfirmation" autocomplete="off">
     <button type="button" class="danger-button" id="confirmDeleteAccountButton"
@@ -3587,70 +3776,8 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
      SHARE PORTFOLIO MODAL
 ========================================= -->
 
-<dialog id="portfolioCvDialog" class="product-dialog resume-dialog" aria-labelledby="portfolioCvHeading">
-  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>DEVILOQ RESUME STUDIO</span></p><h2 id="portfolioCvHeading">Resume Studio</h2><p>Build a resume from your portfolio.</p></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Resume Studio">Close</button></header>
-  <div class="resume-studio-body" id="resumeStudioBody">
-    <aside id="resumeControls" class="resume-controls" aria-label="Resume controls" oninput="changeResumeOption(event)">
-      <div class="resume-controls-intro"><span>LIVE A4</span><h3>Build it step by step</h3><p>Your resume content is separate from your public portfolio.</p><p id="resumeStepProgress" class="resume-step-progress">Step 1 of 5 · Content</p></div>
-      <nav class="resume-step-nav" aria-label="Resume Studio steps">
-        <button type="button" data-resume-step-button="content" aria-current="step" onclick="setResumeStep('content')"><span>1</span>Content</button>
-        <button type="button" data-resume-step-button="experience" onclick="setResumeStep('experience')"><span>2</span>Experience</button>
-        <button type="button" data-resume-step-button="sections" onclick="setResumeStep('sections')"><span>3</span>Sections</button>
-        <button type="button" data-resume-step-button="design" onclick="setResumeStep('design')"><span>4</span>Design</button>
-        <button type="button" data-resume-step-button="review" onclick="setResumeStep('review')"><span>5</span>Review</button>
-      </nav>
-
-      <section class="resume-control-panel" data-resume-step-panel="content">
-        <div class="resume-panel-heading"><span>STEP 1</span><h3>Resume content</h3><p>Tailor this version without changing your portfolio profile.</p></div>
-        <label for="resume-targetRole">Target role</label><input id="resume-targetRole" type="text" maxlength="120" data-resume-option="targetRole" placeholder="e.g. Junior Cybersecurity Analyst">
-        <label for="resume-summary">Professional summary</label><textarea id="resume-summary" maxlength="1200" rows="6" data-resume-option="summary" placeholder="Leave blank to use your portfolio bio, or write a role-focused summary."></textarea><div class="resume-field-meta"><span>Used only in your resume</span><span id="resumeSummaryCount">0/1200</span></div>
-        <label for="resume-prioritySkills">Priority skills</label><input id="resume-prioritySkills" type="text" maxlength="900" data-resume-option="prioritySkillsText" placeholder="JavaScript, Supabase, PostgreSQL"><p>Listed first; remaining portfolio skills follow automatically.</p>
-      </section>
-
-      <section class="resume-control-panel" data-resume-step-panel="experience" hidden>
-        <div class="resume-panel-heading"><span>STEP 2</span><h3>Experience</h3><p>Add real work, internship or volunteer experience. Nothing is invented.</p></div>
-        <div id="resumeExperienceList" class="resume-experience-list"></div>
-        <button type="button" class="resume-add-experience" onclick="addResumeExperience()">＋ Add experience</button>
-      </section>
-
-      <section class="resume-control-panel" data-resume-step-panel="sections" hidden>
-        <div class="resume-panel-heading"><span>STEP 3</span><h3>Sections</h3><p>Only sections with content appear. Use arrows to set resume order.</p></div>
-        <div class="resume-presets" aria-label="Resume section presets"><button type="button" onclick="applyResumeSectionPreset('recommended')">Recommended</button><button type="button" onclick="applyResumeSectionPreset('essential')">Essentials</button><button type="button" onclick="applyResumeSectionPreset('compact')">Compact</button></div>
-        <div id="resumeSectionList"></div>
-        <label for="resume-maxProjects">Maximum projects</label><input id="resume-maxProjects" type="number" min="1" max="30" data-resume-option="maxProjects">
-        <label for="resume-maxCertificates">Maximum certificates</label><input id="resume-maxCertificates" type="number" min="1" max="30" data-resume-option="maxCertificates">
-      </section>
-
-      <section class="resume-control-panel" data-resume-step-panel="design" hidden>
-        <div class="resume-panel-heading"><span>STEP 4</span><h3>Design</h3><p>Choose a polished ATS or Modern presentation.</p></div>
-        <div class="resume-template-grid" role="group" aria-label="Resume template">
-          <button type="button" data-resume-template="ats" aria-pressed="true" onclick="selectResumeTemplate('ats')"><span class="resume-template-preview ats" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>ATS</strong><small>Clean, single column and parser friendly.</small></button>
-          <button type="button" data-resume-template="modern" aria-pressed="false" onclick="selectResumeTemplate('modern')"><span class="resume-template-preview modern" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Modern</strong><small>Professional layout with a subtle accent.</small></button>
-        </div>
-        <label class="resume-template-native-label" for="resume-template">Template</label><select class="resume-template-native" id="resume-template" data-resume-option="template"><option value="ats">ATS — clean &amp; minimal</option><option value="modern">Modern — subtle accent</option></select>
-        <label for="resume-accent">Modern accent</label><select id="resume-accent" data-resume-option="accent"><option value="teal">Teal</option><option value="purple">Purple</option><option value="blue">Blue</option></select>
-        <label for="resume-density">Page spacing</label><select id="resume-density" data-resume-option="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
-        <label class="product-check"><input id="resume-onePage" type="checkbox" data-resume-option="onePage">Fit to one page</label><p>Uses compact spacing and prioritizes your first entries. The preview warns you if the selected content still needs another page.</p>
-        <button type="button" class="resume-fit-button" onclick="fitResumeToOnePage()">Fit this resume to one page</button>
-        <h3>Contact &amp; visibility</h3><label class="product-check"><input id="resume-photo" type="checkbox" data-resume-option="photo">Include profile photo</label><label class="product-check"><input id="resume-email" type="checkbox" data-resume-option="email">Include public email</label><label class="product-check"><input id="resume-github" type="checkbox" data-resume-option="github">GitHub contact link</label><label class="product-check"><input id="resume-linkedin" type="checkbox" data-resume-option="linkedin">LinkedIn contact link</label>
-        <label class="product-check"><input id="resume-public" type="checkbox" data-resume-option="public">Public resume</label><p>Visitors see Download Resume only after you save this preference and your portfolio is public.</p><p id="resumeMigrationNote" class="migration-note" hidden data-en-html="You can export this resume, but saving edited content is unavailable right now." data-ar-html="يمكنك تصدير هذه السيرة الذاتية، لكن حفظ المحتوى المعدّل غير متاح الآن.">You can export this resume, but saving edited content is unavailable right now.</p>
-      </section>
-
-      <section class="resume-control-panel" data-resume-step-panel="review" hidden>
-        <div class="resume-panel-heading"><span>STEP 5</span><h3>Review &amp; ATS check</h3><p>Finish the essentials, then compare your resume with a job description locally.</p></div>
-        <div class="resume-data-summary" id="resumeDataSummary" role="status" aria-live="polite"></div>
-        <div id="resumeAtsChecklist" class="resume-ats-checklist"></div>
-        <label for="resumeJobDescription">Job description</label><textarea id="resumeJobDescription" rows="7" maxlength="8000" placeholder="Paste the job description here. It stays in this browser session and is not saved."></textarea>
-        <button type="button" class="resume-ats-button" onclick="analyzeResumeForJob()">Analyze keyword match</button>
-        <div id="resumeKeywordResults" class="resume-keyword-results" aria-live="polite"></div>
-      </section>
-
-      <div class="resume-step-actions"><button type="button" class="platform-button" id="resumeStepBack" onclick="moveResumeStep(-1)">Back</button><button type="button" class="platform-button primary" id="resumeStepNext" onclick="moveResumeStep(1)">Next</button><button type="button" class="resume-preview-jump" onclick="scrollResumePreviewIntoView()">Preview ↓</button></div>
-    </aside>
-    <div class="resume-workspace"><div class="resume-preview-label"><span>LIVE A4 PREVIEW</span><span id="resumePages" aria-live="polite"></span></div><div id="resumePaper" class="resume-paper"><iframe id="portfolioCvFrame" title="Live A4 resume preview" sandbox="allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe></div></div>
-  </div>
-  <footer class="resume-toolbar"><div class="resume-toolbar-feedback"><span id="resumeSaveState" class="resume-save-state" role="status" aria-live="polite">Saved</span><p id="resumeStatus" class="product-status" role="status" aria-live="polite"></p></div><div class="product-actions"><button type="button" class="platform-button" id="resumeReset" onclick="resetResumePreferences()">Reset changes</button><button type="button" class="platform-button" id="resumeSave" onclick="saveResumePreferences()">Save preferences</button><button type="button" class="platform-button primary" id="printPortfolioCvButton" onclick="printPortfolioCv()" disabled>Export PDF</button></div></footer>
-</dialog>
+<!-- Resume Studio: js/resume-workspace.js fills this full-screen dialog on first open. -->
+<dialog id="portfolioCvDialog" class="product-dialog resume-dialog rs-dialog" aria-labelledby="portfolioCvHeading"></dialog>
 
 
 <div class="share-portfolio-modal" id="sharePortfolioModal" role="dialog" aria-modal="true" aria-labelledby="sharePortfolioTitle" data-legacy-dialog>
@@ -3998,7 +4125,7 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
 <footer class="platform-footer portfolio-platform-footer">
   <div class="platform-footer-brand">
-    <strong class="footer-brand-lockup"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span>DEVILOQ</span></strong>
+    <strong class="footer-brand-lockup"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="32" height="32"><span>deviloq</span></strong>
     <p>Build. Learn. Share. Grow.</p>
   </div>
 
@@ -4019,14 +4146,14 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
 
   <div class="platform-footer-bottom">
     <span>© <span id="year"></span> Deviloq</span>
-    <span>Deviloq v2.3.8</span>
+    <span>Deviloq v2.4.0</span>
   </div>
 </footer>
 
 </div>
 
 <dialog id="accountSettingsDialog" class="product-dialog settings-dialog" aria-labelledby="settingsHeading">
-  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>DEVILOQ ACCOUNT</span></p><h2 id="settingsHeading">Account Settings</h2><p>Manage sign-in details and portfolio preferences.</p></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Account Settings">Close</button></header>
+  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>Deviloq account</span></p><h2 id="settingsHeading">Account Settings</h2><p>Manage sign-in details and portfolio preferences.</p></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Account Settings">Close</button></header>
   <div class="settings-layout">
     <nav class="settings-nav" aria-label="Settings sections">
       <button type="button" data-settings-tab="account" aria-pressed="true" onclick="selectSettingsSection('account')">Account</button>
@@ -4046,11 +4173,11 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
   </div>
 </dialog>
 <dialog id="platformAdminDialog" class="product-dialog admin-dialog" aria-labelledby="platformAdminHeading">
-  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>DEVILOQ ADMIN</span></p><h2 id="platformAdminHeading">Platform Overview</h2><p>Platform totals and recent portfolios.</p></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Admin Dashboard">Close</button></header>
+  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>Deviloq admin</span></p><h2 id="platformAdminHeading">Platform Overview</h2><p>Platform totals and recent portfolios.</p></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Admin Dashboard">Close</button></header>
   <div class="product-dialog-content"><div id="adminMetrics" class="admin-metrics"></div><div class="admin-directory-heading"><h3>Recent Users / Portfolios</h3><div><label for="adminSearch">Search username or display name</label><input id="adminSearch" type="search" maxlength="80" placeholder="Find a portfolio…" oninput="searchPlatformAdmin()"></div></div><p id="adminStatus" class="product-status" role="status" aria-live="polite"></p><div id="adminUsers" class="admin-users"></div><div class="product-actions"><button type="button" id="adminPrevious" class="platform-button" onclick="pagePlatformAdmin(-1)" disabled>Previous</button><button type="button" id="adminNext" class="platform-button" onclick="pagePlatformAdmin(1)" disabled>Next</button><button type="button" class="platform-button" onclick="loadPlatformAdmin()">Refresh</button></div></div>
 </dialog>
 <dialog id="notificationsDialog" class="product-dialog notification-dialog" aria-labelledby="notificationsHeading">
-  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>DEVILOQ NOTIFICATIONS</span></p><h2 id="notificationsHeading">Notifications</h2></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Notifications">Close</button></header>
+  <header class="product-dialog-header"><div><p class="product-eyebrow dialog-brand"><img src="/assets/brand/deviloq-mark.svg" alt="" aria-hidden="true" width="22" height="22"><span>Deviloq notifications</span></p><h2 id="notificationsHeading">Notifications</h2></div><button type="button" class="platform-button" data-close-dialog aria-label="Close Notifications">Close</button></header>
   <div class="product-dialog-content"><div class="product-actions"><button type="button" class="platform-button" id="notificationMarkAll" onclick="markNotificationsRead()" disabled>Mark all as read</button><button type="button" class="platform-button" onclick="loadNotifications(true)">Refresh</button></div><p id="notificationStatus" class="product-status" role="status" aria-live="polite" tabindex="-1"></p><div id="notificationItems"></div><button type="button" class="platform-button" id="notificationMore" onclick="loadMoreNotifications()" hidden>Load older notifications</button></div>
 </dialog>
 
@@ -4063,9 +4190,13 @@ Dedicated to learning cybersecurity fundamentals, networking, and ethical hackin
   <script src="js/settings.js" defer></script>
   <script src="js/admin.js" defer></script>
   <script src="js/notifications.js" defer></script>
+  <script src="js/resume-store.js" defer></script>
   <script src="js/resume-studio.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+  <script src="js/native-app.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/pwa.js" defer></script>
+  <script src="js/landing-gather.js" defer></script>
 
 
 </body>

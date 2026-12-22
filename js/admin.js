@@ -53,13 +53,13 @@ async function loadPlatformAdmin() {
       const row = document.createElement('article'); row.className = 'admin-user';
       const avatar = document.createElement('span'); avatar.className = 'admin-avatar'; avatar.textContent = getProfileInitials(profile.display_name || profile.username);
       if (profile.image_path) {
-        const image = document.createElement('img'); image.src = getProfileImageURL(profile.image_path); image.alt = ''; image.loading = 'lazy';
+        const image = document.createElement('img'); setStorageImage(image, profile.image_path); image.alt = ''; image.loading = 'lazy';
         image.addEventListener('error', () => image.remove(), {once:true}); avatar.append(image);
       }
       const identity = document.createElement('div');
       const name = document.createElement('strong'); name.textContent = profile.display_name;
       const username = document.createElement(profile.is_public ? 'a' : 'span'); username.textContent = '@' + profile.username;
-      if (profile.is_public) { username.href = buildPortfolioURL(profile.username); username.target = '_blank'; username.rel = 'noopener'; }
+      if (profile.is_public) { username.href = buildPublicPortfolioURL(profile.username); username.target = '_blank'; username.rel = 'noopener'; }
       const specialty = document.createElement('small'); specialty.textContent = specialtyText(profile.specialty) || profile.specialty || uiText('No specialty','دون تخصص');
       identity.append(name,username,specialty);
       const meta = document.createElement('div'); meta.className = 'admin-user-meta';

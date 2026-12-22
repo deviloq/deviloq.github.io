@@ -121,9 +121,23 @@ async function saveAccountPortfolioSettings(event) {
     const updates = {};
     if ('portfolio_theme' in latest) updates.portfolio_theme = normalizePortfolioTheme(document.getElementById('settingsTheme').value);
     if (portfolioPrivacyReady) updates.is_public = document.getElementById('settingsPublicPortfolio').checked;
-    if ('resume_settings' in latest) updates.resume_settings = { ...normalizeResumeSettings(latest.resume_settings), public: document.getElementById('settingsPublicResume').checked };
-    if (!Object.keys(updates).length) throw new Error(uiText('These preferences cannot be saved right now. Please try again later.','لا يمكن حفظ هذه التفضيلات الآن. حاول مجددًا لاحقًا.'));
-    const { data, error } = await supabaseClient.from('profiles').update(updates).eq('user_id', owner).select('*').single();
+    let resumeVisibilitySaved = false;
+    if ('resume_settings' in latest) {
+      // With several resumes the server owns the public flag (set_public_resume); only
+      // single-resume mode writes resume_settings here. Other errors stop the save.
+      const wantsPublic = document.getElementById('settingsPublicResume').checked;
+      try { resumeVisibilitySaved = typeof applyResumeVisibility === 'function' && await applyResumeVisibility(owner, wantsPublic); }
+      catch (failure) {
+        throw new Error(failure.kind === 'NO_RESUME'
+          ? uiText('Save a resume in Resume Studio first, then make it public.', 'احفظ سيرة في استوديو السيرة أولاً ثم اجعلها عامة.')
+          : resumeStoreMessage(failure.kind || resumeErrorKind(failure)), { cause: failure });
+      }
+      if (!resumeVisibilitySaved) updates.resume_settings = { ...normalizeResumeSettings(latest.resume_settings), public: wantsPublic };
+    }
+    if (!Object.keys(updates).length && !resumeVisibilitySaved) throw new Error(uiText('These preferences cannot be saved right now. Please try again later.','لا يمكن حفظ هذه التفضيلات الآن. حاول مجددًا لاحقًا.'));
+    const { data, error } = Object.keys(updates).length
+      ? await supabaseClient.from('profiles').update(updates).eq('user_id', owner).select('*').single()
+      : await supabaseClient.from('profiles').select('*').eq('user_id', owner).single();
     if (error) throw error;
     if (currentUser?.id !== owner) return;
     signedInProfile = data;

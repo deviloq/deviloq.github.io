@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deviloq-static-v10';
+const CACHE_NAME = 'deviloq-static-v22';
 const CACHE_PREFIX = 'deviloq-static-';
 const STATIC_URLS = [
   '/offline.html',
@@ -10,7 +10,8 @@ const STATIC_URLS = [
   '/favicon.svg',
   '/assets/brand/deviloq-mark.svg',
   '/assets/brand/deviloq-logo.svg',
-  '/assets/fonts/inter-latin-wght-normal.woff2',
+  '/assets/fonts/recursive-latin-mono-normal.woff2',
+  '/assets/fonts/noto-kufi-arabic-arabic-wght-normal.woff2',
   '/assets/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',
   '/assets/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2',
   '/assets/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',
@@ -20,6 +21,10 @@ const STATIC_URLS = [
   '/css/fonts.css',
   '/css/main.css',
   '/css/product.css',
+  '/css/gather.css',
+  '/css/dashboard.css',
+  '/css/landing.css',
+  '/css/resume-studio.css',
   '/js/config.js',
   '/js/vendor/supabase.js',
   '/js/vendor/icon-manifest.js',
@@ -28,9 +33,15 @@ const STATIC_URLS = [
   '/js/settings.js',
   '/js/admin.js',
   '/js/notifications.js',
+  '/js/resume-store.js',
   '/js/resume-studio.js',
+  '/js/resume-workspace.js',
+  '/js/resume-tools.js',
+  '/js/dashboard.js',
+  '/js/native-app.js',
   '/js/app.js',
-  '/js/pwa.js'
+  '/js/pwa.js',
+  '/js/landing-gather.js'
 ];
 const STATIC_PATHS = new Set(STATIC_URLS);
 

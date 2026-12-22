@@ -54,7 +54,7 @@ async function loadNotifications(generate = false) {
     const container = document.getElementById('notificationItems'); container.replaceChildren();
     for (const item of items.slice(0,notificationLimit)) {
       const row = document.createElement('article'); row.className = 'notification-item' + (item.is_read ? '' : ' unread');
-      const typeLabels = { system: 'النظام', achievement: 'إنجاز', analytics: 'تحليلات', account: 'الحساب' };
+      const typeLabels = { system: 'النظام', achievement: 'إنجاز', analytics: 'تحليلات', account: 'الحساب', message: 'رسالة' };
       const label = document.createElement('small'); label.textContent = `${uiText(item.type, typeLabels[item.type] || item.type)} · ${item.is_read ? uiText('Read', 'مقروء') : uiText('Unread', 'غير مقروء')}`;
       const knownArabic = {
         'release:2.2.0': ['MyDevFolioHub v2.2.0','إعدادات الحساب واستوديو السيرة الذاتية ومركز الإشعارات متاحة الآن.'],
