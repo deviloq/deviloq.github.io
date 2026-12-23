@@ -51,13 +51,19 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-seg button { min-height: 38px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--g-ink-2); font-size: 13.5px; font-weight: 600; }
 .rs-dialog .rs-seg button[aria-pressed="true"] { background: var(--g-paper-2); color: var(--g-ink); box-shadow: var(--g-shadow-sm); }
 .rs-dialog .rs-seg button:disabled { opacity: .45; }
+.rs-dialog button, .rs-dialog label, .rs-dialog select { touch-action: manipulation; }
+/* Scrolling to the end of a panel stays in that panel. */
+.rs-dialog .rs-ed-body, .rs-dialog .rs-checks-body, .rs-dialog .rs-pop, .rs-dialog .rs-pop-wide, .rs-dialog .rs-sections, .rs-dialog .rs-desk-scroll { overscroll-behavior: contain; }
 .rs-dialog .rs-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 7px; background: var(--g-saffron); color: #0f1433; font: 700 12px/20px var(--g-font); text-align: center; }
 .rs-dialog .rs-chev { width: 16px; height: 16px; color: var(--g-ink-2); transition: transform .25s var(--g-ease); }
 
 /* ---------- top bar ---------- */
 .rs-dialog .rs-top { grid-area: top; display: flex; align-items: center; gap: 10px; padding-inline: 10px 16px; background: var(--g-bg); border-block-end: 1px solid var(--g-line); position: relative; z-index: 6; min-width: 0; }
 .rs-dialog .rs-mark { width: 28px; height: 28px; flex: none; border-radius: 8px; }
-.rs-dialog .rs-doc { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+.rs-dialog .rs-doc { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+.rs-dialog .rs-doc > .rs-status, .rs-dialog .rs-doc > .rs-link { flex: none; }
+.rs-dialog .rs-doc > .rs-resumes-wrap { flex: 0 1 auto; min-width: 72px; }
+.rs-dialog .rs-resumes-wrap > .rs-resume-btn { max-width: min(280px, 100%); }
 .rs-dialog .rs-title { font: 700 17px/1.3 var(--g-font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; margin: 0; }
 :root[lang="ar"] .rs-dialog .rs-title { font-family: var(--g-font); }
 .rs-dialog .rs-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--g-ink-2); white-space: nowrap; font-variation-settings: "MONO" 0; transition: font-variation-settings .5s var(--g-ease); }
@@ -73,6 +79,24 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-lang { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--g-ink-2); }
 .rs-dialog .rs-checks-toggle[aria-expanded="true"] { border-color: var(--g-ultra); background: var(--g-ultra-soft); }
 .rs-dialog [data-rs-save].is-ready:not(:disabled) { border-color: var(--g-ultra); color: var(--g-ultra); }
+.rs-dialog .rs-history { display: flex; }
+.rs-dialog .rs-history .rs-icon-btn { width: 40px; }
+.rs-dialog .rs-icon-btn:disabled { opacity: .35; }
+.rs-dialog .rs-ed-history { display: none; }
+/* Below this the bar has no room for both the product name and the open resume's name. */
+@media (max-width: 1500px) {
+  .rs-dialog .rs-lang > span { display: none; }
+  .rs-dialog.has-resumes .rs-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 1365px) {
+  .rs-dialog .rs-checks-toggle .rs-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rs-dialog .rs-checks-toggle { padding: 0 12px; }
+}
+/* No room for the language switch in the bar: it moves into the page settings. */
+@media (max-width: 1180px) {
+  .rs-dialog .rs-lang, .rs-dialog .rs-mark { display: none; }
+  .rs-dialog .rs-pop-lang { display: flex; }
+}
 
 /* ---------- sections sidebar ---------- */
 .rs-dialog .rs-sections { grid-area: sections; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 18px; padding: 14px 12px 20px; background: var(--g-bg); border-inline-end: 1px solid var(--g-line); }
@@ -82,7 +106,7 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-sec-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .rs-dialog .rs-sec { display: flex; align-items: center; gap: 2px; border-radius: 12px; transition: background-color .25s; }
 .rs-dialog .rs-sec.is-pinned { margin-block-end: 8px; padding-block-end: 8px; border-block-end: 1px solid var(--g-line); border-radius: 12px 12px 0 0; }
-.rs-dialog .rs-sec-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font-weight: 560; text-align: start; }
+.rs-dialog .rs-sec-main { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; background: none; font-weight: 560; text-align: start; }
 .rs-dialog .rs-sec-main .rs-i { color: var(--g-ink-2); }
 .rs-dialog .rs-sec-main:hover { background: var(--g-bg-2); }
 .rs-dialog .rs-sec-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -123,9 +147,11 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 :root[data-theme="light"] .rs-dialog .rs-desk { background: #dcdfe8; }
 .rs-dialog .rs-desk-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 58px; padding: 0 14px; background: var(--g-bg); border-block-end: 1px solid var(--g-line); }
 .rs-dialog .rs-tpls { display: flex; flex: none; align-items: center; gap: 4px; }
-.rs-dialog .rs-tpls button { width: 44px; height: 52px; padding: 3px; border: 1px solid transparent; border-radius: 9px; background: none; transition: border-color .2s; }
+.rs-dialog .rs-tpls button { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 3px; width: 60px; height: 66px; padding: 4px 3px 2px; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--g-ink-2); transition: border-color .2s; }
+.rs-dialog .rs-tpls small { max-width: 100%; overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 600; line-height: 1.4; }
+.rs-dialog .rs-tpls button[aria-pressed="true"] small { color: var(--g-ink); }
 .rs-dialog .rs-tpls button[aria-pressed="true"] { border-color: var(--g-ultra); background: var(--g-ultra-soft); }
-.rs-dialog .rs-mini { display: block; width: 100%; height: 100%; padding: 14% 13%; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--g-line); overflow: hidden; }
+.rs-dialog .rs-mini { display: block; width: 32px; height: 100%; min-height: 0; padding: 14% 13%; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px var(--g-line); overflow: hidden; }
 .rs-dialog .rs-mini i { display: block; height: 4%; margin-block-end: 7%; border-radius: 2px; background: #cfd3e4; }
 .rs-dialog .rs-mini i:first-child { width: 62%; height: 8%; background: #0f1433; }
 .rs-dialog .rs-mini i:nth-child(2) { width: 40%; }
@@ -134,7 +160,7 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-mini.gather i:nth-child(3), .rs-dialog .rs-mini.gather i:nth-child(5) { width: 32%; background: #2b36f5; }
 .rs-dialog .rs-mini.compact { padding: 9%; }
 .rs-dialog .rs-mini.compact i { margin-block-end: 4%; }
-.rs-dialog .rs-tpl-name { margin-inline-start: 6px; font-size: 13px; font-weight: 600; color: var(--g-ink-2); white-space: nowrap; }
+.rs-dialog .rs-tpl-name { display: none; }
 .rs-dialog .rs-desk-tools { display: flex; align-items: center; gap: 6px; }
 .rs-dialog .rs-tool { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--g-line); border-radius: 12px; background: var(--g-paper); font-size: 13.5px; font-weight: 560; white-space: nowrap; }
 .rs-dialog .rs-tool[aria-expanded="true"] { border-color: var(--g-ultra); }
@@ -161,6 +187,11 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-switch { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 14px; font-weight: 600; color: var(--g-ink); cursor: pointer; }
 .rs-dialog .rs-switch input { width: 20px; height: 20px; margin: 0; accent-color: var(--g-ultra); }
 .rs-dialog .rs-zoom { display: flex; align-items: center; }
+.rs-dialog .rs-pager { position: absolute; z-index: 5; inset-block-end: 14px; inset-inline-end: 22px; display: flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--g-line); border-radius: 14px; background: var(--g-paper); box-shadow: var(--g-shadow-sm); }
+.rs-dialog .rs-pager[hidden] { display: none; }
+.rs-dialog .rs-pager .rs-icon-btn { width: 40px; height: 40px; }
+.rs-dialog .rs-pager output { min-width: 46px; text-align: center; font: 600 13px var(--g-mono); font-variation-settings: "MONO" 1; }
+.rs-dialog .rs-sec-flag { position: absolute; inset-block-start: 9px; inset-inline-start: 24px; width: 8px; height: 8px; border: 1.5px solid var(--g-bg); border-radius: 50%; background: var(--g-saffron); }
 .rs-dialog .rs-zoom output { min-width: 48px; text-align: center; font: 600 13px var(--g-mono); font-variation-settings: "MONO" 1; }
 
 .rs-dialog .rs-desk-scroll { flex: 1; min-height: 0; overflow: auto; padding: 22px 32px 88px; display: flex; flex-direction: column; align-items: center; outline: none; }
@@ -196,6 +227,8 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-wave { position: absolute; height: 5px; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M0 3.5 Q2 0.5 4 3.5 T8 3.5' fill='none' stroke='%23e08f00' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center / 8px 5px; }
 .rs-dialog .rs-pmark { --s: calc(1px / var(--z, 1)); position: absolute; display: grid; place-items: center; width: calc(26 * var(--s)); height: calc(26 * var(--s)); padding: 0; border: 0; border-radius: 50%; background: #ffb21e; color: #0f1433; font: 700 calc(13 * var(--s))/1 var(--g-font); box-shadow: 0 0 0 calc(3 * var(--s)) #fff; pointer-events: auto; transform: translateX(50%); animation: rs-mark-in .4s var(--g-ease) backwards; }
 .rs-dialog .rs-pmark.is-start { transform: translateX(-50%); }
+.rs-dialog .rs-pmark[hidden] { display: none; }
+.rs-dialog .rs-pmark[data-more]::after { content: "+" attr(data-more); position: absolute; inset-block-start: calc(-9 * var(--s)); inset-inline-start: calc(-12 * var(--s)); padding: 0 calc(4 * var(--s)); border-radius: calc(7 * var(--s)); background: #0f1433; color: #fff; font: 700 calc(10.5 * var(--s))/calc(15 * var(--s)) var(--g-font); direction: ltr; }
 .rs-dialog .rs-pmark:focus-visible { outline: calc(2px / var(--z, 1)) solid #2b36f5; outline-offset: calc(2px / var(--z, 1)); }
 .rs-dialog .rs-pmark.is-pulse { animation: rs-pulse .9s var(--g-ease); }
 @keyframes rs-mark-in { from { opacity: 0; scale: .4; } }
@@ -328,7 +361,10 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
   .rs-dialog .rs-sections-head h3, .rs-dialog .rs-sec-name, .rs-dialog .rs-sec-meta, .rs-dialog .rs-loose, .rs-dialog .rs-collapse,
   .rs-dialog .rs-sections .rs-sec .rs-sec-move { display: none; }
   .rs-dialog .rs-sec-main { justify-content: center; padding: 0; }
-  .rs-dialog .rs-lang > span, .rs-dialog .rs-tpl-name { display: none; }
+  .rs-dialog .rs-sec-flag { inset-inline-start: auto; inset-inline-end: 10px; }
+  .rs-dialog .rs-lang > span { display: none; }
+  .rs-dialog .rs-tpls { gap: 0; }
+  .rs-dialog .rs-tpls button { width: 56px; padding-inline: 0; }
 }
 @media (max-width: 1020px) and (min-width: 761px) {
   .rs-dialog .rs-app, .rs-dialog.is-collapsed .rs-app { grid-template-columns: 72px minmax(0, 1fr) 340px; }
@@ -336,6 +372,11 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
   .rs-dialog .rs-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rs-dialog .rs-checks-toggle, .rs-dialog #resumeSave { padding: 0 12px; }
   .rs-dialog .rs-zoom output, .rs-dialog .rs-zoom [data-rs-zoom="fit"], .rs-dialog #rsPageSummary { display: none; }
+  .rs-dialog .rs-tpls button { width: 52px; padding-inline: 0; }
+  .rs-dialog .rs-tpls small { font-size: 10px; }
+  .rs-dialog .rs-history .rs-icon-btn { width: 36px; }
+  .rs-dialog .rs-top { gap: 6px; }
+  .rs-dialog .rs-top-actions { gap: 4px; }
   .rs-dialog .rs-desk-bar { padding: 0 8px; }
 }
 
@@ -343,7 +384,15 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 @media (max-width: 760px) {
   .rs-dialog .rs-app { display: block; height: 100%; overflow: hidden; }
   .rs-dialog .rs-top { height: 60px; padding-inline: 4px 8px; gap: 4px; }
-  .rs-dialog .rs-mark, .rs-dialog .rs-lang, .rs-dialog .rs-checks-toggle, .rs-dialog #resumeSave, .rs-dialog .rs-link { display: none; }
+  .rs-dialog .rs-mark, .rs-dialog .rs-lang, .rs-dialog .rs-checks-toggle, .rs-dialog #resumeSave, .rs-dialog .rs-link, .rs-dialog .rs-history { display: none; }
+  .rs-dialog .rs-ed-history { display: flex; }
+  .rs-dialog .rs-ed-history .rs-icon-btn { width: 40px; }
+  /* The sheet's buttons leave little room: drop the icon and let a long title take two lines. */
+  .rs-dialog .rs-ed-icon { display: none; }
+  .rs-dialog .rs-ed-head { gap: 4px; }
+  .rs-dialog #rsEdTitle { display: -webkit-box; overflow: hidden; font-size: 17px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .rs-dialog #rsEdToggle { padding: 0 10px; }
+  .rs-dialog #rsEdToggle span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rs-dialog .rs-doc { gap: 8px; }
   .rs-dialog .rs-title { font-size: 16px; }
   .rs-dialog .rs-status { font-size: 0; gap: 0; }
@@ -352,12 +401,17 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
   .rs-dialog .rs-desk { position: fixed; inset: 60px 0 calc(68px + env(safe-area-inset-bottom)); }
   .rs-dialog.rs-public .rs-desk { inset-block-end: 0; }
   .rs-dialog .rs-desk-bar { min-height: 56px; padding: 0 6px; gap: 4px; }
-  .rs-dialog .rs-tpls button { width: 40px; height: 48px; }
+  .rs-dialog .rs-tpls { gap: 0; }
+  .rs-dialog .rs-tpls button { width: 46px; height: 52px; padding-inline: 0; }
+  .rs-dialog .rs-tpls small { font-size: 9.5px; }
+  .rs-dialog .rs-mini { width: 26px; }
   .rs-dialog .rs-tpl-name, .rs-dialog .rs-zoom [data-rs-zoom="fit"], .rs-dialog #rsPageSummary { display: none; }
   .rs-dialog .rs-tool { padding: 0 10px; }
   .rs-dialog .rs-zoom output { min-width: 40px; font-size: 12px; }
   .rs-dialog .rs-zoom .rs-icon-btn { width: 40px; }
-  .rs-dialog .rs-desk-scroll { padding: 12px 10px 28px; align-items: flex-start; }
+  .rs-dialog .rs-zoom { flex: none; }
+  .rs-dialog .rs-pager { inset-block-end: 10px; inset-inline-end: 10px; }
+  .rs-dialog .rs-desk-scroll { padding: 12px 10px 64px; align-items: flex-start; }
   .rs-dialog .rs-stage, .rs-dialog .rs-draft, .rs-dialog .rs-page-foot { margin-inline: auto; }
   .rs-dialog .rs-draft .rs-btn { flex: 1; }
   .rs-dialog .rs-draft div { flex: 1 1 100%; }
@@ -382,6 +436,10 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
   .rs-dialog .rs-ed-head, :root[dir="rtl"] .rs-dialog .rs-ed-head { padding: 6px 10px 10px 16px; }
   :root[dir="rtl"] .rs-dialog .rs-ed-head { padding: 6px 16px 10px 10px; }
   .rs-dialog .rs-ed-body { padding: 0 16px calc(28px + env(safe-area-inset-bottom)); }
+  .rs-dialog .rs-seg button { min-height: 44px; }
+  .rs-dialog .rs-chip { min-height: 46px; }
+  .rs-dialog .rs-chip button { width: 44px; height: 44px; }
+  .rs-dialog .rs-sections .rs-sec-move { width: 40px; height: 44px; }
   .rs-dialog .rs-checks-head .rs-chev { display: none; }
   .rs-dialog .rs-checks-body, .rs-dialog.checks-open .rs-checks-body { display: block; flex: 1; min-height: 0; overflow: auto; }
   .rs-dialog .rs-checks-inner, .rs-dialog.checks-open .rs-checks-inner { max-height: none; overflow: visible; visibility: visible; }
@@ -457,6 +515,7 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-pick-main > span { display: grid; gap: 2px; min-width: 0; }
 .rs-dialog .rs-pick-main strong { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .rs-dialog .rs-pick-main small { font-size: 12.5px; color: var(--g-ink-2); overflow-wrap: anywhere; }
+.rs-dialog .rs-pick-main small.rs-pick-preview { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .rs-dialog .rs-pick-badges { display: flex; flex-wrap: wrap; gap: 6px; padding-inline-start: 34px; }
 .rs-dialog .rs-pick-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding-inline-start: 26px; }
 .rs-dialog .rs-pick-tools-row .rs-icon-btn { width: 40px; height: 40px; }
@@ -464,6 +523,14 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 .rs-dialog .rs-pick-edit { display: grid; gap: 10px; padding: 6px 4px 8px 34px; }
 .rs-dialog .rs-pick-edit .rs-btn { justify-self: start; }
 .rs-dialog .rs-pick-note { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--g-saffron) 14%, var(--g-paper)); font-size: 13.5px; }
+.rs-dialog .rs-chip:has(.rs-chip-earlier) { padding-inline-start: 2px; }
+.rs-dialog .rs-chip-earlier .rs-i { width: 14px; height: 14px; }
+.rs-dialog .rs-count-line:empty { display: none; }
+.rs-dialog .rs-count-line.is-full { color: var(--g-saffron); }
+:root[data-theme="light"] .rs-dialog .rs-count-line.is-full { color: #8a5a00; }
+.rs-dialog .rs-entry-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-block-start: 6px; padding-block-start: 10px; border-block-start: 1px solid var(--g-line); }
+.rs-dialog .rs-entry-tools .rs-danger { margin-inline-start: auto; }
+.rs-dialog .rs-toast-action { min-height: 32px; margin-inline-start: 12px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--g-bg) 45%, transparent); border-radius: 9px; background: transparent; color: var(--g-bg); font: inherit; font-weight: 700; }
 .rs-dialog .rs-mini.academic { padding: 14% 12%; }
 .rs-dialog .rs-mini.academic i:first-child, .rs-dialog .rs-mini.academic i:nth-child(2) { margin-inline: auto; }
 .rs-dialog .rs-mini.academic i:nth-child(3) { width: 100%; height: 2%; background: linear-gradient(90deg, #0f1433 35%, transparent 35% 65%, #0f1433 65%); }
@@ -474,11 +541,45 @@ dialog.resume-dialog.rs-dialog[open] { display: block; }
 @media (max-width: 760px) {
   .rs-dialog .rs-resume-btn { max-width: 150px; min-height: 40px; padding-inline: 10px 6px; font-size: 13.5px; }
   .rs-dialog .rs-resume-btn .rs-badge { display: none; }
+  /* The on-screen keyboard: sheets move above it and use only what is left. */
+  .rs-dialog.rs-kb-open .rs-editor, .rs-dialog.rs-kb-open .rs-checks, .rs-dialog.rs-kb-open .rs-pop { inset-block-end: var(--rs-kb); max-height: calc(100dvh - var(--rs-kb) - 8px); }
+  .rs-dialog.rs-kb-open .rs-editor { height: calc(100dvh - var(--rs-kb) - 8px); }
   .rs-dialog .rs-pop-wide { width: auto; max-height: 82dvh; }
   .rs-dialog .rs-pop-start { inset: auto 0 0; }
   .rs-dialog.tool-open .rs-top { z-index: 31; }
   .rs-dialog .rs-more-btn { width: 40px; }
   .rs-dialog .rs-r-rename { grid-template-columns: 1fr; }
+}
+/* Small phones: the percentage and the settings chevron make way for both zoom buttons. */
+@media (max-width: 420px) {
+  .rs-dialog .rs-zoom output, .rs-dialog .rs-desk-bar .rs-tool .rs-chev { display: none; }
+  .rs-dialog .rs-desk-bar .rs-tool { padding: 0 8px; }
+}
+@media (max-width: 340px) {
+  .rs-dialog .rs-desk-bar { padding: 0 2px; gap: 0; }
+  .rs-dialog .rs-tpls button { width: 44px; }
+  .rs-dialog .rs-tpls small { font-size: 8.5px; }
+  .rs-dialog .rs-zoom .rs-icon-btn { width: 36px; }
+}
+/* Beside the panels the toolbar has whatever width is left, so it follows that, not the window. */
+@media (min-width: 761px) {
+  .rs-dialog .rs-desk-bar { container: rs-desk-bar / inline-size; }
+  @container rs-desk-bar (max-width: 640px) {
+    .rs-dialog #rsPageSummary { display: none; }
+    .rs-dialog .rs-desk-bar .rs-tool { padding: 0 9px; }
+  }
+  @container rs-desk-bar (max-width: 500px) {
+    .rs-dialog .rs-zoom output, .rs-dialog .rs-zoom [data-rs-zoom="fit"] { display: none; }
+    .rs-dialog .rs-tpls { gap: 0; }
+    .rs-dialog .rs-tpls button { width: 52px; padding-inline: 0; }
+    .rs-dialog .rs-tpls small { font-size: 10px; }
+  }
+  @container rs-desk-bar (max-width: 380px) {
+    .rs-dialog .rs-desk-bar .rs-tool .rs-chev { display: none; }
+    .rs-dialog .rs-tpls button { width: 46px; }
+    .rs-dialog .rs-tpls small { font-size: 9.5px; }
+    .rs-dialog .rs-zoom .rs-icon-btn { width: 36px; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .rs-dialog *, .rs-dialog *::before, .rs-dialog *::after { animation: none !important; transition: none !important; }

@@ -139,7 +139,7 @@ function renderResumeRow(row) {
   }
   const expanded = rsTools.expanded === row.id;
   li.append(rsEl('button',{type:'button',class:'rs-r-open','aria-current':active ? 'true' : 'false',disabled:rsTools.busy,dataset:{rsFocus:`open:${row.id}`},onclick:() => openResumeById(row.id)},
-    rsEl('strong',{dir:'auto',text:row.title}),
+    rsEl('strong',{},rsEl('bdi',{text:row.title})),
     rsEl('small',{text:rsResumeRowMeta(row)}),
     row.is_public ? rsEl('span',{class:'rs-badge',text:uiText('Public','عامة')}) : null),
   rsEl('button',{type:'button',class:'rs-icon-btn rs-r-more','aria-expanded':String(expanded),dataset:{rsFocus:`more:${row.id}`},
@@ -192,6 +192,7 @@ function loadResumeIntoStudio(row) {
   else if (draft) removeResumeDraftKey(draft.key);
   rsUI.selected = 'header'; rsUI.openEntry = 0; rsUI.focusIssue = ''; rsUI.markedIds = new Set(); rsUI.issues = [];
   resumeLastPageCount = 0;
+  resetResumeHistory();
   renderResumeDraftNotice(); renderResumeControls(); renderResumePreview(true);
 }
 // Before leaving the open resume: its edits go to its draft. If this device cannot keep
@@ -414,6 +415,7 @@ function resumeImportEditor(host,key) {
   function renderPick(row,item,{index = -1,count = 0} = {}) {
     const id = String(row.id).toLowerCase(); const [title,meta] = rsItemText(key,row); const [titleField,textField] = RESUME_IMPORT_FIELDS[key];
     const isOn = Boolean(item && !item.hidden);
+    const preview = textField && key !== 'learning' ? cleanResumeText(item?.overrides?.description || row[textField] || '',140) : '';
     // Every change normalizes the list into new objects: look the entry up each time.
     const current = () => rsImportsOf(key).find(entry => entry.id === id);
     const checkbox = rsEl('input',{type:'checkbox',checked:isOn,dataset:{rsPick:`check:${id}`}});
@@ -427,7 +429,7 @@ function resumeImportEditor(host,key) {
       renderList(`check:${id}`);
     });
     const li = rsEl('li',{class:'rs-pick' + (isOn ? ' is-on' : '')});
-    li.append(rsEl('label',{class:'rs-pick-main'},checkbox,rsEl('span',{},rsEl('strong',{dir:'auto',text:item?.overrides?.title || title || '—'}),meta ? rsEl('small',{dir:'auto',text:meta}) : null)));
+    li.append(rsEl('label',{class:'rs-pick-main'},checkbox,rsEl('span',{},rsEl('strong',{dir:'auto',text:item?.overrides?.title || title || '—'}),meta ? rsEl('small',{dir:'auto',text:meta}) : null,preview ? rsEl('small',{class:'rs-pick-preview',dir:'auto',text:preview}) : null)));
     const badges = rsEl('div',{class:'rs-pick-badges'});
     if (item?.overrides) badges.append(rsEl('span',{class:'rs-badge is-quiet',text:uiText('Edited for this resume','معدّلة لهذه السيرة')}));
     const changed = item && rsSourceChanged(item,row);
@@ -626,6 +628,11 @@ function renderResumeExport() {
 
 /* ---------- import ---------- */
 const RS_JSONRESUME_KEYS = ['$schema','basics','work','volunteer','education','awards','certificates','publications','skills','languages','interests','references','projects','meta'];
+function shortenedImportNote(summary,results) {
+  const long = (value,max) => typeof value === 'string' && value.trim().length > max;
+  return long(summary,1200) || results.some(value => long(value,900))
+    ? uiText('Some text is longer than a resume field holds (1200 characters for the summary, 900 per experience) and will be shortened.','بعض النصوص أطول مما يتسع له الحقل (1200 حرف للملخص و900 لكل خبرة) وسيُختصر.') : '';
+}
 // Reads a JSON text into a candidate resume, or throws an Error with a message for the owner.
 function parseResumeImport(text) {
   if (typeof text !== 'string' || !text.trim()) throw new Error(uiText('Choose a file or paste JSON first.','اختر ملفًا أو الصق JSON أولًا.'));
@@ -649,6 +656,8 @@ function parseResumeImport(text) {
     // Items of someone else's portfolio (or deleted ones) are not this owner's to show.
     options.imports = options.imports.filter(item => ownedIds.has(item.id));
     if (options.imports.length < before) notes.push(uiText(`${before - options.imports.length} portfolio item${before - options.imports.length === 1 ? '' : 's'} not in your portfolio left out.`,`تُرك ${before - options.imports.length} من عناصر ليست في ملفك.`));
+    const longText = shortenedImportNote(content.summary,Array.isArray(content.experience) ? content.experience.map(item => item?.highlights) : []);
+    if (longText) notes.push(longText);
     if (Array.isArray(content.experience) && content.experience.length > 6) notes.push(uiText('Only the first 6 experience entries are kept.','تُحفظ أول 6 خبرات فقط.'));
     return {kind:'backup',title:cleanResumeText(typeof resume.title === 'string' ? resume.title : '',80),options,notes};
   }
@@ -665,6 +674,8 @@ function parseResumeImport(text) {
   const summary = str(basics.summary);
   const arabic = (s => (s.match(/[\u0600-\u06ff]/g) || []).length > (s.match(/[a-z]/gi) || []).length)([str(basics.label),summary,...experience.map(item => item.role + ' ' + item.highlights)].join(' '));
   const options = normalizeResumeSettings({language:arabic ? 'ar' : 'en',targetRole:str(basics.label),summary,prioritySkills:skills,experience:experience.map((item,index) => ({id:`experience-import-${index}`,...item}))});
+  const longText = shortenedImportNote(summary,experience.map(item => item.highlights));
+  if (longText) notes.push(longText);
   if (work.length > 6) notes.push(uiText('Only the first 6 work entries are kept.','تُحفظ أول 6 أعمال فقط.'));
   if (skills.length > 40) notes.push(uiText('Only the first 40 skills are kept.','تُحفظ أول 40 مهارة فقط.'));
   const portfolioOnly = ['education','projects','certificates','awards','publications','volunteer','languages','interests','references'].filter(key => Array.isArray(own(data,key)) && data[key].length);

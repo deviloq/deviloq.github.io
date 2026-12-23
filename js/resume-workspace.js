@@ -12,14 +12,14 @@
 
 const RS_TEXT = {
   close:['Close Resume Studio','إغلاق استوديو السيرة الذاتية'], studio:['Resume Studio','استوديو السيرة الذاتية'], download:['Download Resume','تنزيل السيرة الذاتية'],
-  resumeLanguage:['Resume language','لغة السيرة'], checks:['Checks','الفحص'], save:['Save','حفظ'], export:['Export PDF','تصدير PDF'],
+  resumeLanguage:['Resume language','لغة السيرة'], checks:['Checks','الفحص'], save:['Save','حفظ'], export:['Export PDF','تصدير PDF'], undo:['Undo','تراجع'], redo:['Redo','إعادة'], history:['Undo and redo','التراجع والإعادة'],
   discardChanges:['Discard changes','تجاهل التغييرات'], sections:['Sections','الأقسام'], collapse:['Collapse sections','طي الأقسام'], expand:['Expand sections','توسيع الأقسام'],
   closePanel:['Close','إغلاق'], notOnResume:['In your portfolio, not on this resume','في ملفك وليست في هذه السيرة'], pageArea:['Resume page','صفحة السيرة'],
   template:['Template','القالب'], pageSettings:['Page settings','إعدادات الصفحة'], textSize:['Text size','حجم الخط'], smaller:['Smaller text','خط أصغر'], larger:['Larger text','خط أكبر'],
   lineSpacing:['Line spacing','تباعد الأسطر'], tight:['Tight','ضيق'], normal:['Normal','عادي'], airy:['Airy','واسع'], margins:['Margins','الهوامش'],
   narrow:['Narrow','ضيقة'], normalM:['Normal','عادية'], wide:['Wide','واسعة'], paper:['Paper','الورق'], accent:['Accent','اللون'], onePage:['Fit to one page','ملاءمة صفحة واحدة'],
   onePageNote:['Uses 9 pt, tight spacing and narrow margins, and keeps your first entries.','يستخدم 9 نقاط وتباعدًا ضيقًا وهوامش ضيقة، ويبقي أول العناصر.'],
-  zoom:['Zoom','التكبير'], zoomOut:['Zoom out','تصغير'], zoomIn:['Zoom in','تكبير'], fit:['Fit to width','ملاءمة العرض'],
+  zoom:['Zoom','التكبير'], fitPage:['Fit the whole page','ملاءمة الصفحة كاملة'], pagerLabel:['Pages','الصفحات'], prevPage:['Previous page','الصفحة السابقة'], nextPage:['Next page','الصفحة التالية'], zoomOut:['Zoom out','تصغير'], zoomIn:['Zoom in','تكبير'], fit:['Fit to width','ملاءمة العرض'],
   resumeChecks:['Resume checks','فحص السيرة'], compareJob:['Compare with a job description','قارن بوصف وظيفي'], jobDescription:['Job description','الوصف الوظيفي'],
   jobPlaceholder:['Paste the job description. It stays in this session and is not saved.','الصق الوصف الوظيفي. يبقى في هذه الجلسة ولا يُحفظ.'], analyze:['Analyze keyword match','حلّل تطابق الكلمات'],
   checksFine:['A local check on this device. It cannot promise how any applicant tracking system will rank you.','فحص محلي على هذا الجهاز. لا يضمن ترتيبك في أي نظام لفرز المتقدمين.'],
@@ -46,6 +46,7 @@ const RS_ICONS = {
   flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7.5 15h9"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   branch:'<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-10 6"/>',
   book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>', redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
   dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>', copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>', globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
   upload:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>', file:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>'
@@ -102,6 +103,7 @@ const RS_MARKUP = `
     </div>
     <div class="rs-top-actions">
       <div class="rs-lang" data-rs-edit><span id="rsLangLabel" data-rs-t="resumeLanguage"></span><div class="rs-seg" role="group" aria-labelledby="rsLangLabel"><button type="button" data-rs-lang="en" lang="en">English</button><button type="button" data-rs-lang="ar" lang="ar">العربية</button></div></div>
+      <div class="rs-history" role="group" data-rs-label="history" data-rs-edit><button type="button" class="rs-icon-btn" data-rs-history="-1" data-rs-label="undo" disabled><svg class="rs-i rs-flip" aria-hidden="true"><use href="#rs-i-undo"/></svg></button><button type="button" class="rs-icon-btn" data-rs-history="1" data-rs-label="redo" disabled><svg class="rs-i rs-flip" aria-hidden="true"><use href="#rs-i-redo"/></svg></button></div>
       <button type="button" class="rs-btn rs-checks-toggle" id="rsChecksToggle" aria-expanded="false" aria-controls="rsChecks" data-rs-edit><svg class="rs-i" aria-hidden="true"><use href="#rs-i-shield"/></svg><span class="rs-btn-text" data-rs-t="checks"></span> <b class="rs-count" data-rs-count hidden></b><span class="rs-vh" data-rs-count-text></span></button>
       <button type="button" class="rs-btn" id="resumeSave" data-rs-save data-rs-edit><svg class="rs-i" aria-hidden="true"><use href="#rs-i-save"/></svg><span class="rs-btn-text" data-rs-t="save"></span></button>
       <button type="button" class="rs-btn rs-btn-solid" id="printPortfolioCvButton" disabled><svg class="rs-i" aria-hidden="true"><use href="#rs-i-pdf"/></svg><span class="rs-export-label" data-rs-t="export"></span></button>
@@ -124,10 +126,10 @@ const RS_MARKUP = `
   <main class="rs-desk" id="rsDesk" data-rs-label="pageArea">
     <div class="rs-desk-bar">
       <div class="rs-tpls" role="group" data-rs-label="template" data-rs-edit>
-        <button type="button" data-rs-template="ledger"><span class="rs-mini ledger" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button type="button" data-rs-template="gather"><span class="rs-mini gather" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button type="button" data-rs-template="compact"><span class="rs-mini compact" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
-        <button type="button" data-rs-template="academic"><span class="rs-mini academic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+        <button type="button" data-rs-template="ledger"><span class="rs-mini ledger" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-rs-t="ledger"></small></button>
+        <button type="button" data-rs-template="gather"><span class="rs-mini gather" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-rs-t="gather"></small></button>
+        <button type="button" data-rs-template="compact"><span class="rs-mini compact" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><small data-rs-t="compact"></small></button>
+        <button type="button" data-rs-template="academic"><span class="rs-mini academic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><small data-rs-t="academic"></small></button>
         <span class="rs-tpl-name" id="rsTplName"></span>
       </div>
       <div class="rs-desk-tools">
@@ -163,6 +165,7 @@ const RS_MARKUP = `
       </div>
       <p class="rs-page-foot" id="resumePages" aria-live="polite"></p>
     </div>
+    <div class="rs-pager" id="rsPager" role="group" data-rs-label="pagerLabel" hidden><button type="button" class="rs-icon-btn" data-rs-page-step="-1" data-rs-label="prevPage"><svg class="rs-i" aria-hidden="true"><use href="#rs-i-up"/></svg></button><output id="rsPagerOut" dir="ltr" aria-live="polite"></output><button type="button" class="rs-icon-btn" data-rs-page-step="1" data-rs-label="nextPage"><svg class="rs-i" aria-hidden="true"><use href="#rs-i-down"/></svg></button></div>
     <p id="resumeStatus" class="rs-toast" role="status" aria-live="polite"></p>
   </main>
   <aside class="rs-side" id="rsSide" data-rs-edit>
@@ -172,6 +175,7 @@ const RS_MARKUP = `
         <span class="rs-ed-icon" aria-hidden="true"><svg class="rs-i"><use id="rsEdIcon" href="#rs-i-case"/></svg></span>
         <h3 id="rsEdTitle" tabindex="-1"></h3>
         <button type="button" class="rs-btn rs-btn-quiet" id="rsEdToggle"></button>
+        <div class="rs-ed-history" role="group" data-rs-label="history"><button type="button" class="rs-icon-btn" data-rs-history="-1" data-rs-label="undo" disabled><svg class="rs-i rs-flip" aria-hidden="true"><use href="#rs-i-undo"/></svg></button><button type="button" class="rs-icon-btn" data-rs-history="1" data-rs-label="redo" disabled><svg class="rs-i rs-flip" aria-hidden="true"><use href="#rs-i-redo"/></svg></button></div>
         <button type="button" class="rs-icon-btn rs-panel-close" data-rs-close-panel data-rs-label="closePanel"><svg class="rs-i" aria-hidden="true"><use href="#rs-i-x"/></svg></button>
       </header>
       <div class="rs-ed-body" id="rsEdBody"></div>
@@ -211,6 +215,11 @@ function applyResumeWorkspaceText() {
   dialog.querySelectorAll('[data-rs-template]').forEach(button => { button.title = rsT(button.dataset.rsTemplate); button.setAttribute('aria-label',rsT(button.dataset.rsTemplate)); });
   rs$('portfolioCvHeading').textContent = rsUI.editing ? rsT('studio') : rsT('download');
   rs$('rsCollapse').setAttribute('aria-label',rsUI.collapsed ? rsT('expand') : rsT('collapse'));
+  const mac = /Mac|iP(hone|ad)/.test(navigator.platform);
+  dialog.querySelectorAll('[data-rs-history]').forEach(button => {
+    const keys = button.dataset.rsHistory === '-1' ? (mac ? '⌘Z' : 'Ctrl+Z') : (mac ? '⇧⌘Z' : 'Ctrl+Y');
+    button.title = `${rsT(button.dataset.rsLabel)} (${keys})`;
+  });
 }
 
 function mountResumeWorkspace() {
@@ -230,7 +239,7 @@ function saveResumeUIPrefs() {
 }
 // Called by openResumeStudio once the data has loaded.
 function prepareResumeWorkspace(editing) {
-  rsUI.editing = editing; rsUI.zoom = null; rsUI.panel = ''; rsUI.focusIssue = ''; rsUI.markedIds = new Set(); rsUI.issues = [];
+  rsUI.editing = editing; rsUI.zoom = null; rsUI.fitPage = false; rsUI.panel = ''; rsUI.focusIssue = ''; rsUI.markedIds = new Set(); rsUI.issues = [];
   rsUI.selected = resumeOptions.included.includes('experience') ? 'experience' : 'header'; rsUI.openEntry = 0;
   const dialog = rs$('portfolioCvDialog');
   dialog.classList.toggle('rs-public',!editing);
@@ -243,11 +252,13 @@ function prepareResumeWorkspace(editing) {
   setResumeChecks(rsUI.checksOpen && !rsPhone.matches,false);
   setResumeCollapsed(rsUI.collapsed,false);
   applyResumeWorkspaceText();
+  resetResumeHistory();
 }
 function resetResumeWorkspace() {
   if (!rsUI.mounted) return;
   rs$('rsOvMarks').replaceChildren(); rs$('rsOverlay').querySelectorAll('.rs-bracket').forEach(element => element.remove());
   setResumePanel(''); clearTimeout(rsUI.toastTimer);
+  Object.assign(rsHistory,{past:[],future:[],present:null,field:null}); // no resume content outlives the studio
 }
 function refreshResumeWorkspaceLanguage() {
   if (!rsUI.mounted) return;
@@ -269,6 +280,8 @@ function bindResumeWorkspace() {
   rs$('rsEdToggle').addEventListener('click',toggleResumeSection);
   rs$('rsPageBtn').addEventListener('click',() => setResumePopover(rs$('rsPagePop').hidden));
   rs$('rsScrim').addEventListener('click',() => closeResumeWorkspacePanel());
+  let pagerFrame = 0;
+  rs$('rsDeskScroll').addEventListener('scroll',() => { pagerFrame ||= requestAnimationFrame(() => { pagerFrame = 0; renderResumePager(); }); },{passive:true});
   rs$('rsOnePage').addEventListener('change',event => { resumeOptions.onePage = event.target.checked; afterResumeDesignChange(); });
   dialog.addEventListener('click',event => {
     const target = event.target.closest('button');
@@ -278,9 +291,11 @@ function bindResumeWorkspace() {
     }
     if (target.matches('[data-rs-close-panel]')) { closeResumeWorkspacePanel(); return; }
     if (!resumeOptions) return;
+    if (target.dataset.rsPageStep) { showResumePage(resumeCurrentPage() + Number(target.dataset.rsPageStep)); return; }
+    if (target.dataset.rsHistory) { stepResumeHistory(Number(target.dataset.rsHistory)); return; }
     const {rsLang,rsTemplate,rsSpacing,rsMargins,rsPaper,rsAccent,rsSize,rsZoom,rsM} = target.dataset;
     if (rsLang) { resumeOptions.language = rsLang; afterResumeDesignChange(); }
-    else if (rsTemplate) { resumeOptions.layout = rsTemplate; resumeOptions.template = rsTemplate === 'gather' ? 'modern' : 'ats'; afterResumeDesignChange(); }
+    else if (rsTemplate) { resumeOptions.layout = rsTemplate; resumeOptions.template = rsTemplate === 'gather' ? 'modern' : 'ats'; afterResumeDesignChange(); if (rsTemplate === 'academic') offerEducationFirst(); }
     else if (rsSpacing) { resumeOptions.spacing = rsSpacing; resumeOptions.density = rsSpacing === 'tight' ? 'compact' : 'comfortable'; afterResumeDesignChange(); }
     else if (rsMargins) { resumeOptions.margins = rsMargins; afterResumeDesignChange(); }
     else if (rsPaper) { resumeOptions.paper = rsPaper; rsUI.zoom = null; afterResumeDesignChange(); }
@@ -296,6 +311,18 @@ function bindResumeWorkspace() {
       setResumePanel(rsUI.panel === rsM ? '' : rsM);
     }
   });
+  // On the document, so the shortcuts still work after the focused control disappears.
+  document.addEventListener('keydown',event => {
+    if (!dialog.open || !(event.target === document.body || dialog.contains(event.target))) return;
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || !rsUI.editing || !resumeOptions) return;
+    // The physical key, so the shortcuts also work while an Arabic keyboard layout is on.
+    const letter = /^[a-z]$/i.test(event.key) ? event.key.toLowerCase() : event.code.slice(3).toLowerCase();
+    if (letter === 's') { event.preventDefault(); if (!rs$('resumeSave').disabled) saveResumePreferences(); return; }
+    // Inside a text field the browser's own undo applies.
+    if (event.target.closest('textarea, select, input:not([type="checkbox"])')) return;
+    if (letter === 'z') { event.preventDefault(); stepResumeHistory(event.shiftKey ? 1 : -1); }
+    else if (letter === 'y') { event.preventDefault(); stepResumeHistory(1); }
+  });
   dialog.addEventListener('keydown',event => {
     // Arrow keys move between the buttons of a segmented control.
     const seg = event.target.closest('.rs-seg, .rs-swatches, .rs-tpls');
@@ -305,7 +332,8 @@ function bindResumeWorkspace() {
     const next = buttons[(buttons.indexOf(event.target) + step + buttons.length) % buttons.length];
     if (next) { event.preventDefault(); next.focus(); }
   });
-  rs$('resumeStatus').addEventListener('click',() => { rs$('resumeStatus').textContent = ''; });
+  // Clicking the message dismisses it; its action buttons manage the message themselves.
+  rs$('resumeStatus').addEventListener('click',event => { if (!event.target.closest('button')) rs$('resumeStatus').textContent = ''; });
   new MutationObserver(() => {
     clearTimeout(rsUI.toastTimer);
     if (rs$('resumeStatus').textContent) rsUI.toastTimer = setTimeout(() => { rs$('resumeStatus').textContent = ''; },7000);
@@ -317,6 +345,77 @@ function afterResumeDesignChange() {
   renderResumeToolbar(); renderResumeSidebar(); renderResumeChecks();
   renderResumePreview();
 }
+
+/* ---------- undo and redo ----------
+   Steps change only the unsaved copy in this tab. Nothing here saves, publishes or deletes,
+   and public visibility is never part of a step. */
+const rsHistory = {past:[],future:[],present:null,field:null,at:0};
+function resumeHistoryState() {
+  const {public:isPublic,readiness,...content} = resumeOptions;
+  return JSON.stringify(content);
+}
+// A different resume (or a reload of the saved one) starts with nothing to undo.
+function resetResumeHistory() {
+  Object.assign(rsHistory,{past:[],future:[],present:resumeOptions ? resumeHistoryState() : null,field:null,at:0});
+  renderResumeHistoryButtons();
+}
+// Saving may tidy the values: that is not a step of its own.
+function syncResumeHistory() { if (resumeOptions && rsHistory.present !== null) rsHistory.present = resumeHistoryState(); }
+function recordResumeHistory() {
+  if (!rsUI.editing || !resumeOptions || rsHistory.present === null) return;
+  const state = resumeHistoryState();
+  if (state === rsHistory.present) return;
+  const field = document.activeElement?.matches('textarea, input:not([type="checkbox"])') ? document.activeElement : null;
+  const now = Date.now();
+  // One burst of typing in one field is one step.
+  if (!(field && field === rsHistory.field && now - rsHistory.at < 1200)) { rsHistory.past.push(rsHistory.present); if (rsHistory.past.length > 100) rsHistory.past.shift(); }
+  Object.assign(rsHistory,{present:state,future:[],field,at:now});
+  renderResumeHistoryButtons();
+}
+function stepResumeHistory(direction) {
+  const from = direction < 0 ? rsHistory.past : rsHistory.future;
+  if (!rsUI.editing || !from.length) return;
+  (direction < 0 ? rsHistory.future : rsHistory.past).push(rsHistory.present);
+  resumeOptions = normalizeResumeSettings({...JSON.parse(from.pop()),public:resumeOptions.public,readiness:resumeOptions.readiness});
+  rsHistory.present = resumeHistoryState(); rsHistory.field = null;
+  renderResumeControls(); renderResumePreview(); renderResumeHistoryButtons();
+  productStatus('resumeStatus',direction < 0 ? uiText('Undone.','تم التراجع.') : uiText('Redone.','تمت الإعادة.'),true);
+}
+function renderResumeHistoryButtons() {
+  const focused = document.activeElement;
+  rs$('portfolioCvDialog')?.querySelectorAll('[data-rs-history]').forEach(button => {
+    button.disabled = !(button.dataset.rsHistory === '-1' ? rsHistory.past : rsHistory.future).length;
+  });
+  // The last step switches its own button off: move to its neighbour, not out of the studio.
+  if (focused?.dataset?.rsHistory && focused.disabled) focused.parentElement.querySelector('[data-rs-history]:not(:disabled)')?.focus({preventScroll:true});
+}
+
+function offerEducationFirst() {
+  const shown = resumeOptions.order.filter(key => resumeOptions.included.includes(key) && availableResumeSections().includes(key));
+  if (!rsUI.editing || !shown.includes('education') || shown[shown[0] === 'summary' ? 1 : 0] === 'education') return;
+  productStatus('resumeStatus',uiText('Academic resumes usually open with education.','السير الأكاديمية تبدأ عادة بالتعليم.'),true);
+  rs$('resumeStatus').append(rsEl('button',{type:'button',class:'rs-toast-action',text:uiText('Move it up','انقله للأعلى'),onclick:() => {
+    const order = resumeOptions.order.filter(key => key !== 'education');
+    order.splice(order.indexOf('summary') + 1,0,'education');
+    resumeOptions.order = order; renderResumeSidebar(); resumeEdited();
+    resumeUndoToast(uiText('Education now comes first.','التعليم الآن في المقدمة.'));
+  }}));
+}
+
+/* ---------- on-screen keyboard ---------- */
+// Phone browsers draw the keyboard over fixed sheets. The Android app resizes instead,
+// so there nothing is covered and nothing moves.
+function fitResumeKeyboard() {
+  const dialog = rs$('portfolioCvDialog'); const view = window.visualViewport;
+  if (!dialog?.open) return;
+  const covered = Math.abs(view.scale - 1) < .01 ? Math.round(window.innerHeight - view.height - view.offsetTop) : 0;
+  const open = covered > 80; // smaller differences are browser toolbars
+  dialog.classList.toggle('rs-kb-open',open);
+  dialog.style.setProperty('--rs-kb',`${open ? covered : 0}px`);
+  const field = document.activeElement;
+  if (open && dialog.contains(field) && field.matches('input, textarea')) field.scrollIntoView({block:'nearest'});
+}
+window.visualViewport?.addEventListener('resize',fitResumeKeyboard);
 
 /* ---------- full render ---------- */
 function renderResumeControls() {
@@ -391,11 +490,20 @@ function renderResumeSidebar() {
   const looseList = rs$('rsLooseList'); looseList.replaceChildren();
   rs$('rsLoose').hidden = !loose.length;
   loose.forEach(key => looseList.append(rsEl('button',{type:'button',class:'rs-piece',style:`--k:var(${RS_KIND[key] || '--g-ultra'})`,
-    'aria-label':uiText(`Add ${resumeSectionName(key)} to the resume`,`أضف ${resumeSectionName(key)} إلى السيرة`),
+    // The name starts with what is written on the chip, so voice control can reach it.
+    'aria-label':uiText(`${resumeSectionName(key)} ${resumeSectionCount(key) || ''}: add to the resume`,`${resumeSectionName(key)} ${resumeSectionCount(key) || ''}: أضفه إلى السيرة`),
     onclick:() => { includeResumeSection(key,true); selectResumeSection(key,{from:'sidebar'}); }},
-  rsEl('i'),rsEl('span',{text:resumeSectionName(key)}),resumeSectionCount(key) ? rsEl('span',{class:'rs-piece-count',text:resumeSectionCount(key)}) : null)));
+  rsEl('i'),rsEl('span',{text:resumeSectionName(key)}),' ',resumeSectionCount(key) ? rsEl('span',{class:'rs-piece-count',text:resumeSectionCount(key)}) : null)));
+  markResumeSectionIssues();
   if (focusedMove) (list.querySelector(`[data-rs-move="${focusedMove}"]:not(:disabled)`) || list.querySelector(`[data-rs-sec="${focusedMove.split(':')[0]}"]`))?.focus();
   else if (focusedKey) list.querySelector(`[data-rs-sec="${focusedKey}"]`)?.focus();
+}
+function markResumeSectionIssues() {
+  rs$('rsSecList').querySelectorAll('.rs-sec-main').forEach(button => {
+    const count = rsUI.issues.filter(issue => issue.key === button.dataset.rsSec).length;
+    button.querySelector('.rs-sec-flag')?.remove();
+    if (count) button.append(rsEl('span',{class:'rs-sec-flag'},rsEl('span',{class:'rs-vh',text:uiText(`, ${count} to review`,`، ${count} للمراجعة`)})));
+  });
 }
 function moveResumeSection(key,step,visibleOrder) {
   const next = visibleOrder[visibleOrder.indexOf(key) + step]; if (!next) return;
@@ -440,7 +548,7 @@ function selectResumeSection(key,{scroll = false,from = 'page',entry} = {}) {
     const segment = rsUI.segments.get(key)?.[0];
     if (segment) {
       const z = currentResumeZoom(); const scroller = rs$('rsDeskScroll');
-      const top = rs$('resumePaper').offsetTop + segment.top * z - (rsPhone.matches ? 12 : scroller.clientHeight / 4);
+      const top = rs$('resumePaper').offsetTop - scroller.offsetTop + segment.top * z - (rsPhone.matches ? 12 : scroller.clientHeight / 4);
       scroller.scrollTo({top:Math.max(0,top),behavior:rsReduceMotion.matches ? 'auto' : 'smooth'});
     }
   }
@@ -495,8 +603,20 @@ function renderResumeEditor(swap) {
   const content = rsEl('div',{class:'rs-ed-content' + (swap && !rsReduceMotion.matches ? ' is-swapping' : '')});
   const builders = {header:resumeHeaderEditor,summary:resumeSummaryEditor,experience:resumeExperienceEditor,skills:resumeSkillsEditor};
   (builders[key] || resumePortfolioEditor)(content,key);
+  // Redrawing the same section (after a save or an undo) keeps the place: scroll, field and cursor.
+  const again = !swap && body.dataset.section === key;
+  const scrolled = body.scrollTop;
+  const focused = again && body.contains(document.activeElement) ? document.activeElement : null;
+  const controls = () => [...body.querySelectorAll('input, textarea, select, button')];
+  const nameOf = control => [control.tagName,control.dataset.rsField || control.dataset.rsLine || control.getAttribute('aria-label') || control.labels?.[0]?.textContent || control.textContent].join('|');
+  const name = focused && nameOf(focused);
+  const nth = focused ? controls().filter(control => nameOf(control) === name).indexOf(focused) : -1;
+  const caret = focused && typeof focused.selectionStart === 'number' ? [focused.selectionStart,focused.selectionEnd] : null;
   body.replaceChildren(content);
-  body.scrollTop = 0;
+  body.dataset.section = key;
+  body.scrollTop = again ? scrolled : 0;
+  const next = focused && controls().filter(control => nameOf(control) === name)[nth];
+  if (next) { next.focus({preventScroll:true}); if (caret) next.setSelectionRange(...caret); }
 }
 function resumeHeaderEditor(host) {
   const {profile} = resumeSnapshot; const links = getProfileSocialLinks(profile);
@@ -549,8 +669,8 @@ function resumeExperienceEditor(host) {
       const grid = rsEl('div',{class:'rs-grid'});
       const sync = () => { strong.textContent = title(); small.textContent = meta(); resumeEdited(); };
       grid.append(
-        rsField(uiText('Role','الدور'),item.role,value => { item.role = cleanResumeText(value,160); sync(); },{maxLength:160}),
-        rsField(uiText('Organization','الجهة'),item.organization,value => { item.organization = cleanResumeText(value,160); sync(); },{maxLength:160}),
+        rsField(uiText('Role','الدور'),item.role,value => { item.role = cleanResumeText(value,160); sync(); },{maxLength:160,wide:true}),
+        rsField(uiText('Organization','الجهة'),item.organization,value => { item.organization = cleanResumeText(value,160); sync(); },{maxLength:160,wide:true}),
         rsField(uiText('Location','الموقع'),item.location,value => { item.location = cleanResumeText(value,120); sync(); },{maxLength:120,wide:true}),
         rsMonthField(uiText('Start','البداية'),item.start,value => { item.start = value; sync(); }),
         rsMonthField(uiText('End','النهاية'),item.end,value => { item.end = value; sync(); },{disabled:item.current,key:`end-${index}`}));
@@ -560,10 +680,7 @@ function resumeExperienceEditor(host) {
         sync();
       }));
       body.append(resumeResultLines(item,index,sync));
-      body.append(rsEl('button',{type:'button',class:'rs-btn rs-btn-quiet rs-danger',onclick:() => {
-        resumeOptions.experience.splice(index,1); rsUI.openEntry = Math.max(0,index - 1); renderResumeEditor(false); renderResumeSidebar(); resumeEdited();
-        productStatus('resumeStatus',uiText('Experience removed. Discard changes to bring it back.','أُزيلت الخبرة. تجاهل التغييرات لاستعادتها.'),true);
-      }},rsIcon('trash'),rsEl('span',{text:uiText('Remove this experience','إزالة هذه الخبرة')})));
+      body.append(resumeEntryTools(index));
       card.append(body);
     }
     host.append(card);
@@ -576,12 +693,51 @@ function resumeExperienceEditor(host) {
     rs$('rsEdBody').querySelector('.rs-entry.is-open input')?.focus();
   }},rsIcon('plus'),rsEl('span',{text:resumeOptions.experience.length >= 6 ? uiText('Six entries at most','ست خبرات بحد أقصى') : uiText('Add experience','أضف خبرة')})));
 }
+function afterResumeEntryChange() { renderResumeEditor(false); renderResumeSidebar(); resumeEdited(); }
+function resumeEntryTools(index) {
+  const list = resumeOptions.experience;
+  const move = step => {
+    [list[index],list[index + step]] = [list[index + step],list[index]];
+    rsUI.openEntry = index + step; afterResumeEntryChange();
+    const tools = rs$('rsEdBody').querySelector('.rs-entry.is-open .rs-entry-tools');
+    (tools?.querySelector(`[data-rs-entry-move="${step}"]:not(:disabled)`) || tools?.querySelector('[data-rs-entry-move]:not(:disabled)'))?.focus();
+  };
+  const moveButton = (step,icon,label) => rsEl('button',{type:'button',class:'rs-icon-btn',dataset:{rsEntryMove:String(step)},'aria-label':label,title:label,
+    disabled:step < 0 ? index === 0 : index === list.length - 1,onclick:() => move(step)},rsIcon(icon));
+  return rsEl('div',{class:'rs-entry-tools'},
+    moveButton(-1,'up',uiText('Move this experience up','نقل هذه الخبرة لأعلى')),
+    moveButton(1,'down',uiText('Move this experience down','نقل هذه الخبرة لأسفل')),
+    rsEl('button',{type:'button',class:'rs-btn rs-btn-quiet',disabled:list.length >= 6,onclick:() => {
+      if (list.length >= 6) return;
+      list.splice(index + 1,0,{...list[index],id:`experience-${Date.now()}`});
+      rsUI.openEntry = index + 1; afterResumeEntryChange();
+      rs$('rsEdBody').querySelector('.rs-entry.is-open input')?.focus();
+      productStatus('resumeStatus',uiText('Experience duplicated. Change what differs.','نُسخت الخبرة. عدّل ما يختلف.'),true);
+    }},rsIcon('copy'),rsEl('span',{text:uiText('Duplicate','تكرار')})),
+    rsEl('button',{type:'button',class:'rs-btn rs-btn-quiet rs-danger',onclick:() => {
+      list.splice(index,1); rsUI.openEntry = Math.max(0,index - 1); afterResumeEntryChange();
+      resumeUndoToast(uiText('Experience removed.','أُزيلت الخبرة.'));
+      rs$('rsEdBody').querySelector('.rs-entry-head, .rs-add')?.focus();
+    }},rsIcon('trash'),rsEl('span',{text:uiText('Remove','إزالة')})));
+}
+function resumeUndoToast(message) {
+  productStatus('resumeStatus',message,true);
+  rs$('resumeStatus').append(rsEl('button',{type:'button',class:'rs-toast-action',text:rsT('undo'),onclick:() => stepResumeHistory(-1)}));
+}
 // Each result line is its own field; Enter adds a line, Backspace on an empty one removes it.
 function resumeResultLines(item,index,sync) {
   const wrap = rsEl('div',{class:'rs-results'},rsEl('span',{class:'rs-results-label',text:uiText('Results','النتائج')}));
   const lines = item.highlights ? item.highlights.split('\n') : [''];
   const list = rsEl('div',{class:'rs-lines'});
-  const commit = () => { item.highlights = lines.join('\n').slice(0,900); sync(); };
+  const count = rsEl('small',{class:'rs-hint rs-count-line',role:'status'});
+  // Each field accepts only what is left of the entry's 900 characters, so nothing is cut later.
+  const limit = () => {
+    const used = lines.join('\n').length;
+    list.querySelectorAll('textarea').forEach((area,index) => { area.maxLength = Math.max(area.value.length,900 - (used - (lines[index] || '').length)); });
+    count.textContent = used < 700 ? '' : used >= 900 ? uiText('900/900: this entry is full. Shorten a result to add more.','900/900: امتلأت هذه الخبرة. اختصر نتيجة لإضافة المزيد.') : `${used}/900`;
+    count.classList.toggle('is-full',used >= 900);
+  };
+  const commit = () => { item.highlights = lines.join('\n').slice(0,900); limit(); sync(); };
   const render = focusIndex => {
     list.replaceChildren();
     lines.forEach((line,lineIndex) => {
@@ -600,10 +756,11 @@ function resumeResultLines(item,index,sync) {
       list.append(row);
       requestAnimationFrame(grow);
     });
+    limit();
     if (focusIndex !== undefined) { const target = list.querySelectorAll('textarea')[focusIndex]; target?.focus(); target?.setSelectionRange(target.value.length,target.value.length); }
   };
-  render();
-  wrap.append(list,rsEl('button',{type:'button',class:'rs-add-line',onclick:() => { lines.push(''); commit(); render(lines.length - 1); }},rsIcon('plus'),rsEl('span',{text:uiText('Add a result','أضف نتيجة')})));
+  render(); limit();
+  wrap.append(list,count,rsEl('button',{type:'button',class:'rs-add-line',onclick:() => { lines.push(''); commit(); render(lines.length - 1); }},rsIcon('plus'),rsEl('span',{text:uiText('Add a result','أضف نتيجة')})));
   return wrap;
 }
 function resumeSkillsEditor(host) {
@@ -616,7 +773,16 @@ function resumeSkillsEditor(host) {
     renderResumeEditor(false); renderResumeSidebar(); resumeEdited();
     rs$('rsEdBody').querySelector('.rs-chip-add')?.focus();
   };
-  resumeOptions.prioritySkills.forEach((skill,index) => chips.append(rsEl('span',{class:'rs-chip'},rsEl('span',{dir:'auto',text:skill}),
+  const earlier = index => {
+    const items = resumeOptions.prioritySkills;
+    [items[index - 1],items[index]] = [items[index],items[index - 1]];
+    renderResumeEditor(false); resumeEdited();
+    const target = rs$('rsEdBody').querySelectorAll('.rs-chip-earlier')[index - 2];
+    (target || rs$('rsEdBody').querySelector('.rs-chip-add'))?.focus();
+  };
+  resumeOptions.prioritySkills.forEach((skill,index) => chips.append(rsEl('span',{class:'rs-chip'},
+    index ? rsEl('button',{type:'button',class:'rs-chip-earlier','aria-label':uiText(`Move ${skill} earlier`,`قدّم ترتيب ${skill}`),title:uiText('Move earlier','تقديم'),onclick:() => earlier(index)},rsIcon('back','rs-flip')) : null,
+    rsEl('span',{dir:'auto',text:skill}),
     rsEl('button',{type:'button','aria-label':uiText(`Remove ${skill}`,`إزالة ${skill}`),onclick:() => { resumeOptions.prioritySkills.splice(index,1); renderResumeEditor(false); renderResumeSidebar(); resumeEdited(); rs$('rsEdBody').querySelector('.rs-chip-add')?.focus(); }},rsIcon('x')))));
   const input = rsEl('input',{class:'rs-chip-add',dir:'auto',maxLength:120,placeholder:uiText('Add a skill and press Enter','أضف مهارة واضغط Enter'),'aria-label':uiText('Add a priority skill','أضف مهارة ذات أولوية')});
   input.addEventListener('keydown',event => { if ((event.key === 'Enter' || event.key === ',') && input.value.trim()) { event.preventDefault(); add(input.value); } });
@@ -678,6 +844,13 @@ function computeResumeIssues() {
       title:uiText('Add a number to this result','أضف رقمًا لهذه النتيجة'),detail:uiText('A size, share or time makes it concrete, if it is true.','حجم أو نسبة أو مدة تجعلها ملموسة، إن كانت صحيحة.')});
   }));
   if (on('experience')) resumeExperienceIssues().forEach(issue => issues.push(issue));
+  if (on('projects')) {
+    const picked = resumeChosenItems(resumeSnapshot,resumeOptions).projects || (resumeSnapshot.sections.projects || []).slice(0,resumeOptions.maxProjects);
+    picked.filter(item => !String(item.description || '').trim()).forEach(item => issues.push({id:`project-text-${item.id}`,key:'projects',
+      title:uiText('A project has no description','مشروع بلا وصف'),detail:item.title || ''}));
+  }
+  if (resumeLastPageCount > 2 && !resumeOptions.onePage && resumeOptions.layout !== 'academic') issues.push({id:'many-pages',key:'',
+    title:uiText('Longer than two pages','أطول من صفحتين'),detail:uiText('Keep what matters for this role; hide or shorten the rest.','أبقِ ما يهم هذا الدور، وأخفِ الباقي أو اختصره.')});
   const summary = resumeOptions.summary || profile.bio || profile.description || '';
   const words = summary.trim().split(/\s+/).filter(Boolean).length;
   const sentences = summary.split(/[.!?؟\n]+/).map(item => item.trim()).filter(Boolean);
@@ -730,6 +903,11 @@ function resumeExperienceIssues() {
       title:uiText('A date is in the future','تاريخ في المستقبل'),detail:name});
     if (!item.start && (item.role || item.organization)) issues.push({id:`nodate-${entry}`,key:'experience',entry,
       title:uiText('Add when this started','أضف تاريخ البداية'),detail:name});
+    const results = item.highlights.split('\n').filter(line => line.trim()).length;
+    if (!results && (item.role || item.organization)) issues.push({id:`empty-${entry}`,key:'experience',entry,
+      title:uiText('Add what you did here','أضف ما أنجزته هنا'),detail:name});
+    else if (results > 6) issues.push({id:`many-${entry}`,key:'experience',entry,
+      title:uiText('Many results in one entry','نتائج كثيرة في خبرة واحدة'),detail:uiText(`${results} results; the strongest three to six read best.`,`${results} نتائج؛ أقوى ثلاث إلى ست أفضل للقراءة.`)});
     if (!item.role || !item.organization) issues.push({id:`incomplete-${entry}`,key:'experience',entry,
       title:!item.role ? uiText('Add the role','أضف الدور') : uiText('Add the organization','أضف الجهة'),detail:name});
   });
@@ -759,6 +937,7 @@ function renderResumeChecks() {
   const {issues,passes,infos} = computeResumeIssues();
   const before = rsUI.issues.map(issue => issue.id);
   rsUI.issues = issues;
+  markResumeSectionIssues();
   rs$('portfolioCvDialog').querySelectorAll('[data-rs-count]').forEach(badge => { badge.textContent = String(issues.length); badge.hidden = !issues.length; });
   // Read after the visible words, so the spoken name starts with what is on screen.
   rs$('portfolioCvDialog').querySelectorAll('[data-rs-count-text]').forEach(text => { text.textContent = issues.length ? uiText(' to review',' للمراجعة') : uiText(', all clear','، لا ملاحظات'); });
@@ -781,7 +960,8 @@ function goToResumeIssue(id,from) {
   if (issue.key) selectResumeSection(issue.key,{entry:issue.entry,from:from === 'list' && rsPhone.matches ? 'list' : 'page'});
   if (!rsPhone.matches) setResumeChecks(true);
   rs$('rsCkList').querySelectorAll('.rs-ck-issue').forEach(item => item.classList.toggle('is-focus',item.dataset.rsIssue === id));
-  const mark = rs$('rsOvMarks').querySelector(`.rs-pmark[data-rs-issue="${id}"]`);
+  let mark = rs$('rsOvMarks').querySelector(`.rs-pmark[data-rs-issue="${id}"]`);
+  if (mark?.hidden) mark = rs$('rsOvMarks').querySelector(`.rs-pmark[data-rs-issue="${mark.dataset.head}"]`);
   if (mark && from === 'list') {
     mark.scrollIntoView({behavior:rsReduceMotion.matches ? 'auto' : 'smooth',block:'center'});
     mark.classList.remove('is-pulse'); void mark.offsetWidth; mark.classList.add('is-pulse');
@@ -840,11 +1020,42 @@ function resumeFitZoom() {
   const scroller = rs$('rsDeskScroll'); const pad = rsPhone.matches ? 20 : 64;
   return Math.max(.25,Math.min(rsPhone.matches ? 1 : 1.15,(scroller.clientWidth - pad) / resumePagePixels()));
 }
-function currentResumeZoom() { return rsUI.zoom || resumeFitZoom(); }
+function resumeFitPageZoom() {
+  const paper = RESUME_PAPER[resumeOptions?.paper] || RESUME_PAPER.A4;
+  return Math.max(.2,Math.min(resumeFitZoom(),(rs$('rsDeskScroll').clientHeight - 36) / (paper.height * RS_MM)));
+}
+function currentResumeZoom() { return rsUI.zoom || (rsUI.fitPage ? resumeFitPageZoom() : resumeFitZoom()); }
 function changeResumeZoom(step) {
-  if (step === 'fit') rsUI.zoom = null;
+  if (step === 'fit') { rsUI.fitPage = !rsUI.zoom && !rsUI.fitPage; rsUI.zoom = null; }
   else rsUI.zoom = Math.round(Math.min(2,Math.max(.3,currentResumeZoom() + Number(step) * .1)) * 100) / 100;
   layoutResumeStage();
+  if (step === 'fit' && rsUI.fitPage) showResumePage(resumeCurrentPage());
+}
+
+/* ---------- page navigation ---------- */
+function resumePageTops() {
+  const doc = rs$('portfolioCvFrame').contentDocument; if (!doc?.body) return [];
+  const origin = doc.documentElement.getBoundingClientRect().top; const z = currentResumeZoom();
+  const paper = rs$('resumePaper').offsetTop - rs$('rsDeskScroll').offsetTop;
+  return [...doc.querySelectorAll('.resume-page')].map(page => paper + (page.getBoundingClientRect().top - origin) * z);
+}
+function resumeCurrentPage(tops = resumePageTops()) {
+  const scroller = rs$('rsDeskScroll'); const middle = scroller.scrollTop + scroller.clientHeight / 2;
+  if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 && scroller.scrollTop > 0) return tops.length - 1;
+  return Math.max(0,tops.filter(top => top <= middle).length - 1);
+}
+function renderResumePager() {
+  const tops = resumePageTops(); const pager = rs$('rsPager');
+  pager.hidden = tops.length < 2;
+  if (pager.hidden) return;
+  const page = resumeCurrentPage(tops);
+  rs$('rsPagerOut').textContent = `${page + 1} / ${tops.length}`;
+  pager.querySelector('[data-rs-page-step="-1"]').disabled = page === 0;
+  pager.querySelector('[data-rs-page-step="1"]').disabled = page === tops.length - 1;
+}
+function showResumePage(index) {
+  const tops = resumePageTops(); if (!tops.length) return;
+  rs$('rsDeskScroll').scrollTo({top:Math.max(0,tops[Math.max(0,Math.min(tops.length - 1,index))] - 12),behavior:rsReduceMotion.matches ? 'auto' : 'smooth'});
 }
 function layoutResumeStage() {
   if (!rsUI.mounted || !resumeOptions) return;
@@ -855,8 +1066,13 @@ function layoutResumeStage() {
   frame.style.width = width + 'px'; frame.style.height = height + 'px';
   const inner = rs$('rsStageInner'); inner.style.width = width + 'px'; inner.style.height = height + 'px'; inner.style.transform = `scale(${z})`;
   inner.style.setProperty('--z',String(z));
+  spreadResumeMarks();
   const stage = rs$('resumePaper'); stage.style.width = (width * z) + 'px'; stage.style.height = (height * z) + 'px';
   rs$('rsZoomOut').textContent = Math.round(z * 100) + '%';
+  const fit = rs$('portfolioCvDialog').querySelector('[data-rs-zoom="fit"]');
+  const next = !rsUI.zoom && !rsUI.fitPage ? rsT('fitPage') : rsT('fit');
+  fit.setAttribute('aria-label',next); fit.title = next;
+  renderResumePager();
 }
 
 /* ---------- proof marks ---------- */
@@ -872,6 +1088,52 @@ function onResumeLayout(count) {
 function rsRect(element,origin) {
   const rect = element.getBoundingClientRect();
   return {top:rect.top - origin.top,bottom:rect.bottom - origin.top,left:rect.left - origin.left,right:rect.right - origin.left,height:rect.height,width:rect.width};
+}
+function resumeTextRects(doc,element,origin) {
+  const range = doc.createRange(); range.selectNodeContents(element);
+  return [...range.getClientRects()].filter(rect => rect.width).map(rect => ({top:rect.top - origin.top,bottom:rect.bottom - origin.top,left:rect.left - origin.left,right:rect.right - origin.left}));
+}
+function resumeLastLine(rects) {
+  if (!rects.length) return null;
+  const bottom = Math.max(...rects.map(rect => rect.bottom)); const row = rects.filter(rect => rect.bottom > bottom - 4);
+  return {bottom,top:Math.min(...row.map(rect => rect.top)),left:Math.min(...row.map(rect => rect.left)),right:Math.max(...row.map(rect => rect.right))};
+}
+/* A dashed "+ …" slot goes only where it covers no text: after one of its lines, else
+   above the name, else nowhere (its numbered note still says what is missing). */
+function placeResumeGhost(ghost,{after,above},taken,box,rtl) {
+  const width = ghost.offsetWidth; const height = ghost.offsetHeight; const edge = box.pad * .8;
+  // Centred on the line first; hanging from its top clears a slot placed on the line above.
+  const spots = after.filter(Boolean).flatMap(line => {
+    const left = rtl ? line.left - 14 - width : line.right + 14;
+    return [{left,top:(line.top + line.bottom - height) / 2},{left,top:line.top}];
+  });
+  if (above) spots.push({left:rtl ? above.right - width : above.left,top:above.top - height - 2});
+  const spot = spots.find(({left,top}) => left >= box.left + edge && left + width <= box.right - edge && top >= box.top + 4 &&
+    !taken.some(other => left < other.right + 4 && left + width > other.left - 4 && top < other.bottom && top + height > other.top));
+  if (!spot) { ghost.remove(); return null; }
+  ghost.style.left = spot.left + 'px'; ghost.style.top = spot.top + 'px';
+  const placed = {left:spot.left,right:spot.left + width,top:spot.top,bottom:spot.top + height};
+  taken.push(placed);
+  return placed;
+}
+/* Notes on neighbouring lines would sit on top of each other. One is nudged down while it
+   stays beside its line; past that it joins the mark above, which shows how many joined. */
+function spreadResumeMarks() {
+  let head = null; let floor = 0;
+  const marks = [...rs$('rsOvMarks').querySelectorAll('.rs-pmark')].sort((a,b) => a.dataset.top - b.dataset.top);
+  marks.forEach(mark => { mark.hidden = false; delete mark.dataset.more; delete mark.dataset.head; mark.setAttribute('aria-label',mark.dataset.label); });
+  // Every note is the same size: read it once. Reading it between the moves below would lay the page out again each time.
+  const size = (marks[0]?.offsetHeight || 0) * 1.15;
+  marks.forEach(mark => {
+    const own = Number(mark.dataset.top); const top = Math.max(own,floor);
+    if (head && top - own > size * .8) {
+      mark.hidden = true; mark.dataset.head = head.dataset.rsIssue;
+      const more = Number(head.dataset.more || 0) + 1; head.dataset.more = String(more);
+      head.setAttribute('aria-label',head.dataset.label + uiText(` (and ${more} more beside it)`,` (و${more} بجانبها)`));
+      return;
+    }
+    mark.style.top = top + 'px'; floor = top + size; head = mark;
+  });
 }
 function decorateResumeStage() {
   const doc = rs$('portfolioCvFrame').contentDocument; const layer = rs$('rsOvMarks');
@@ -918,6 +1180,9 @@ function decorateResumeStage() {
     });
   }
   // Check notes, numbered in list order; underlines and ghost slots.
+  // Text already on page 1, measured only when an empty slot needs a free spot.
+  const taken = pages[0] && rsUI.issues.some(issue => issue.ghost) ? [...pages[0].querySelectorAll('h1, h2, h3, p, li, .contacts > *')].flatMap(element => resumeTextRects(doc,element,origin)) : [];
+  let slot = null;
   rsUI.issues.forEach((issue,index) => {
     let anchor = null;
     if (issue.target) anchor = doc.querySelector(issue.target);
@@ -932,22 +1197,21 @@ function decorateResumeStage() {
         style:`top:${line.bottom - origin.top - 1}px;left:${line.left - origin.left}px;width:${line.width}px`})));
     });
     if (issue.ghost) {
-      const last = issue.anchor === 'contacts' ? anchor.lastElementChild || anchor : anchor;
-      const lastRect = rsRect(last,origin);
+      const own = issue.anchor === 'contacts' ? anchor.lastElementChild || anchor : anchor;
+      const heading = doc.querySelector('header h1'); const nameRects = heading ? resumeTextRects(doc,heading,origin) : [];
+      const name = resumeLastLine(nameRects);
       const ghost = rsEl('button',{type:'button',class:'rs-ghost',dir:'auto',text:issue.ghost,'aria-label':issue.title,onclick:() => goToResumeIssue(issue.id,'page')});
-      const top = issue.anchor === 'role' && !doc.querySelector('header .specialty') ? lastRect.bottom + 4 : lastRect.top;
-      ghost.style.top = top + 'px';
-      const sideGap = issue.anchor === 'role' && !doc.querySelector('header .specialty') ? 0 : 14;
-      if (rsUI.resumeRtl) ghost.style.right = (origin.width - (issue.anchor === 'role' && !doc.querySelector('header .specialty') ? lastRect.right : lastRect.left - sideGap)) + 'px';
-      else ghost.style.left = (issue.anchor === 'role' && !doc.querySelector('header .specialty') ? lastRect.left : lastRect.right + sideGap) + 'px';
       layer.append(ghost);
+      slot = placeResumeGhost(ghost,{after:[own === heading ? name : resumeLastLine(resumeTextRects(doc,own,origin)),name,slot],above:nameRects[0]},taken,box,rsUI.resumeRtl) || slot;
     }
     const markX = rsUI.resumeRtl ? box.left + box.pad * .22 : box.right - box.pad * .22;
-    const mark = rsEl('button',{type:'button',class:'rs-pmark',dataset:{rsIssue:issue.id},text:String(index + 1),'aria-label':`${uiText('Check','ملاحظة')} ${index + 1}: ${issue.title}`,
+    const label = `${uiText('Check','ملاحظة')} ${index + 1}: ${issue.title}`;
+    const mark = rsEl('button',{type:'button',class:'rs-pmark',dataset:{rsIssue:issue.id,top:String(rect.top),label},text:String(index + 1),'aria-label':label,
       style:`top:${rect.top}px;${rsUI.resumeRtl ? 'left' : 'right'}:${rsUI.resumeRtl ? markX : origin.width - markX}px`,onclick:() => goToResumeIssue(issue.id,'page')});
     if (rsUI.resumeRtl) mark.classList.add('is-start');
     layer.append(mark); rsUI.markedIds.add(issue.id);
   });
+  spreadResumeMarks();
   moveResumeBracket(false);
 }
 /* The bracket glides to the selected section: the studio's one orchestrated motion. */

@@ -286,6 +286,7 @@ async function resolveResumeConflict(choice) {
       applySavedResumeRow(row);
       removeResumeDraftKey(currentResumeDraftKey(owner));
       resumeStoreConflict = null;
+      resetResumeHistory(); // undo must not bring back what was just given up, over the newer save
       productStatus('resumeStatus',uiText('Loaded the saved version.','حُمّلت النسخة المحفوظة.'),true);
     } else if (choice === 'overwrite') {
       setActiveResume(await fetchResumeRow(resumeStore.active.id));
@@ -311,6 +312,7 @@ function applySavedResumeRow(row,startSignature) {
     resumeOptions = normalizeResumeSettings({...saved,readiness:resumeOptions?.readiness || 0});
   }
   resumeSavedSignature = getResumeSignature(saved);
+  if (typeof syncResumeHistory === 'function') syncResumeHistory();
 }
 function restoreResumeDraft() {
   if (!resumePendingDraft || !resumeOwnerMode || currentUser?.id !== resumeSnapshot?.profile.user_id) return;
@@ -323,6 +325,8 @@ function restoreResumeDraft() {
     if (draft.version === 1) removeResumeDraftKey(draft.key);
   }
   resumePendingDraft = null;
+  // Restoring is not an undo step: one Ctrl+Z must not take the whole draft away again.
+  if (typeof resetResumeHistory === 'function') resetResumeHistory();
   renderResumeDraftNotice(); renderResumeControls(); renderResumePreview(); persistResumeDraft();
   productStatus('resumeStatus',uiText('Draft restored. Save to keep it in your account.','تمت استعادة المسودة. احفظها لتبقى في حسابك.'),true);
   document.getElementById('rsEdTitle')?.focus();
@@ -434,7 +438,8 @@ async function openResumeStudio() {
   const editing = requireAccount() && currentUser.id === owner;
   if (!editing && !(currentProfile.is_public === true && normalizeResumeSettings(currentProfile.resume_settings).public)) return;
   const request = ++resumeRequest;
-  productStatus('portfolioCvStatus', uiText('Loading resume data…','جارٍ تحميل بيانات السيرة الذاتية…'));
+  // Offline, the data requests retry for some seconds before failing: say so at once.
+  productStatus('portfolioCvStatus', navigator.onLine === false ? uiText('You appear to be offline. Still trying…','يبدو أنك غير متصل. جارٍ المحاولة…') : uiText('Loading resume data…','جارٍ تحميل بيانات السيرة الذاتية…'));
   document.getElementById('downloadCvButton').disabled = true;
   const workspaceReady = loadResumeWorkspace();
   workspaceReady.catch(() => {});
@@ -527,7 +532,8 @@ async function openResumeStudio() {
     if (request === resumeRequest && typeof mountResumeWorkspace !== 'function') { resumeSnapshot = null; resumeOptions = null; }
     // Resume-store failures (permission, network, server) get a plain message, never the
     // raw server text, and never a fallback to the single-resume data.
-    productStatus('portfolioCvStatus', document.documentElement.lang === 'ar' ? 'تعذّر إعداد السيرة الذاتية. تحقق من الاتصال وحاول مرة أخرى.'
+    productStatus('portfolioCvStatus', navigator.onLine === false ? uiText(`You are offline. Connect to the internet and try again.${editing ? ' Unsaved drafts stay on this device.' : ''}`,`أنت غير متصل. اتصل بالإنترنت ثم حاول مجددًا.${editing ? ' تبقى المسودات غير المحفوظة على هذا الجهاز.' : ''}`)
+      : document.documentElement.lang === 'ar' ? 'تعذّر إعداد السيرة الذاتية. تحقق من الاتصال وحاول مرة أخرى.'
       : error.kind ? 'Could not load your resumes. Check your connection and try again.' : (error.message || 'Could not prepare your resume. Try again.'));
   }
   finally { if (request === resumeRequest) { document.getElementById('downloadCvButton').disabled = false; syncResumeButton(); } }
@@ -674,6 +680,17 @@ function compareResumeKeywords(description) {
   const total = keywords.length + phrases.length;
   return {matched,missing,phrases:phraseResult,percent:total ? Math.round((matched.length + phraseResult.matched.length) / total * 100) : 0};
 }
+// Projects whose own title, description or tags use the job's terms, most relevant first.
+function resumeProjectRelevance(description) {
+  const wanted = new Set(resumeTerms(description).map(item => item.term).filter(term => !RESUME_STOP_WORDS.has(term)));
+  const picked = resumeChosenItems(resumeSnapshot,resumeOptions).projects; // undefined: newest show automatically
+  const chosen = picked && new Set(picked.map(item => item.id));
+  const on = resumeOptions.included.includes('projects');
+  return (resumeSnapshot.sections.projects || []).map((item,index) => {
+    const own = new Set([...resumeTerms([item.title,item.description].join(' '),{parts:true}),...(item.tags || []).flatMap(tag => resumeTerms(tag,{parts:true,trusted:true}))].map(entry => entry.term));
+    return {title:item.title,shown:on && (chosen ? chosen.has(item.id) : index < resumeOptions.maxProjects),score:[...own].filter(term => wanted.has(term)).length};
+  }).filter(item => item.score && item.title).sort((a,b) => b.score - a.score).slice(0,5);
+}
 function analyzeResumeForJob() {
   if (!resumeOwnerMode || !resumeOptions) return;
   const input = document.getElementById('resumeJobDescription');
@@ -689,6 +706,9 @@ function analyzeResumeForJob() {
     addGroup(uiText('Phrases on your resume','عبارات في سيرتك'),phrases.matched,'matched');
     addGroup(uiText('Phrases to review','عبارات للمراجعة'),phrases.missing,'missing');
   }
+  const projects = resumeProjectRelevance(resumeJobDescription);
+  if (projects.length) addGroup(uiText('Your projects that mention these terms','مشاريعك التي تذكر هذه الكلمات'),
+    projects.map(item => item.shown ? item.title : uiText(`${item.title} (not on the resume)`,`${item.title} (ليس في السيرة)`)),'matched');
   const note = document.createElement('p'); note.textContent = uiText('Use missing terms only when they truthfully describe your skills or experience. This local check does not guarantee ATS ranking.','استخدم الكلمات الناقصة فقط إذا كانت تصف مهاراتك أو خبراتك بصدق. هذا الفحص المحلي لا يضمن ترتيبًا محددًا.'); host.append(note);
 }
 function resetResumePreferences() {
@@ -886,7 +906,8 @@ function resumeDocumentCSS(options) {
     + '.resume-photo{width:22mm;height:22mm;object-fit:cover;float:right;margin:0 0 3mm 5mm;border-radius:2px}html[dir=rtl] .resume-photo{float:left;margin:0 5mm 3mm 0}';
   const templates = {
     ledger:'header{border-bottom:2px solid #111}h2{padding-bottom:.25em;border-bottom:1px solid var(--rule);font-size:.92em;text-transform:uppercase;letter-spacing:.06em}a{color:#111}',
-    gather:'header{border-bottom:0}h1::after{content:"";display:inline-block;width:.2em;height:.2em;margin-inline-start:.1em;border-radius:50%;background:#ffb21e}'
+    gather:'header{margin:calc(-1*var(--margin)) calc(-1*var(--margin)) calc(1mm*var(--gap));padding:var(--margin) var(--margin) calc(5mm*var(--gap));border-bottom:0;background:#f2f3fe;background:color-mix(in srgb,var(--accent) 7%,#fff)}'
+      + 'h1{font-size:2.55em}.specialty{color:var(--accent);font-weight:700}h1::after{content:"";display:inline-block;width:.2em;height:.2em;margin-inline-start:.1em;border-radius:50%;background:#ffb21e}'
       + 'h2{display:flex;align-items:center;gap:.6em}h2::after{content:"";flex:1;height:1px;background:var(--rule)}',
     compact:'header{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1em;padding-bottom:calc(3mm*var(--gap))}h1{font-size:1.85em}.specialty{flex:1;margin:0}'
       + '.contacts{flex-basis:100%;margin-top:.45em}.resume-photo{order:-1;float:none;width:15mm;height:15mm;margin:0;align-self:center}html[dir=rtl] .resume-photo{float:none;margin:0}'
@@ -896,8 +917,8 @@ function resumeDocumentCSS(options) {
       + '.contacts{justify-content:center}.resume-photo,html[dir=rtl] .resume-photo{float:none;display:block;width:20mm;height:20mm;margin:0 auto 3mm}a{color:#15182b}'
       + 'h2{display:flex;align-items:center;gap:.8em;color:#15182b;font-size:.9em;text-transform:uppercase;letter-spacing:.14em}h2::before,h2::after{content:"";flex:1;height:.6pt;background:#15182b}'
       + 'article{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1.2em}article>*{grid-column:1/-1}'
-      + 'article>h3{grid-column:1}article>h3+.meta{grid-column:2;grid-row:1;max-width:16em;margin:0;text-align:end;font-style:italic}'
-      + 'html[lang=ar] h2{text-transform:none}html[lang=ar] article>h3+.meta{font-style:normal}'
+      + 'article>h3{grid-column:1}article:not([data-rs-key="education"])>h3+.meta{grid-column:2;grid-row:1;max-width:19em;margin:0;text-align:end;text-wrap:balance;font-style:italic}'
+      + 'html[lang=ar] h2{text-transform:none}html[lang=ar] article:not([data-rs-key="education"])>h3+.meta{font-style:normal}'
   };
   return base + templates[layout]
     + '@media print{html,body{background:#fff;width:auto}.resume-page{box-shadow:none;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
@@ -961,33 +982,39 @@ function paginateResume(doc) {
   function newPage() {
     const oldPage = page; const oldShells = shells;
     pruneEmptyShells();
-    // A heading left last on a page moves with the content it introduces.
+    // Headings, and an entry's date line, left at the foot of a page move with what they introduce.
+    const orphans = []; // nearest the foot first
     let last = oldPage.lastElementChild;
     while (last && oldShells.includes(last)) last = last.lastElementChild;
-    const orphan = last && /^H[1-3]$/.test(last.tagName) ? last : null;
-    const orphanDepth = orphan ? oldShells.indexOf(orphan.parentElement) : -1;
-    if (orphan) {
-      const parent = orphan.parentNode; const nextSibling = orphan.nextSibling;
-      orphan.remove();
-      // Moving it would leave an empty page behind: keep it where it is.
-      if (!hasContent(oldPage)) parent.insertBefore(orphan,nextSibling);
-      else oldShells.slice().reverse().forEach(shell => { if (!shell.childNodes.length) shell.remove(); });
+    while (last && (/^H[1-3]$/.test(last.tagName) || (last.classList.contains('meta') && last.previousElementSibling?.tagName === 'H3' && oldShells.includes(last.parentNode)))) {
+      orphans.push({node:last,parent:last.parentNode,depth:oldShells.indexOf(last.parentNode)});
+      let before = last;
+      while (before !== oldPage && !before.previousElementSibling) before = before.parentNode;
+      last = before === oldPage ? null : before.previousElementSibling;
     }
+    orphans.forEach(orphan => orphan.node.remove());
+    // Moving them would leave an empty page behind: keep them where they are.
+    if (orphans.length && !hasContent(oldPage)) {
+      orphans.slice().reverse().forEach(orphan => orphan.parent.append(orphan.node));
+      orphans.length = 0;
+    } else oldShells.slice().reverse().forEach(shell => { if (!shell.childNodes.length) shell.remove(); });
     openPage();
-    if (orphan && !orphan.isConnected) {
-      const target = orphanDepth >= 0 ? shells[orphanDepth] : page;
-      target.prepend(orphan);
-      if (orphanDepth >= 0 && orphan.parentElement === shells[orphanDepth]) shells[orphanDepth].classList.remove('resume-continued');
-    }
+    orphans.forEach(({node,depth}) => {
+      (depth >= 0 ? shells[depth] : page).prepend(node);
+      if (depth >= 0) shells[depth].classList.remove('resume-continued'); // the entry starts here
+    });
   }
   function place(node) {
     if (node.nodeType === 3) { if (node.textContent.trim()) host().append(node); return; }
     if (node.nodeType !== 1) return;
     host().append(node);
     if (fits(node)) return;
-    const height = node.getBoundingClientRect().height;
+    const {height,top} = node.getBoundingClientRect();
+    // An entry with several lines starts here when moving it whole would leave over a
+    // quarter of the page empty.
+    const breakInside = /^(ARTICLE|UL|OL)$/.test(node.tagName) && node.querySelectorAll('li').length >= 4 && contentBottom() - top > pageCapacity() * .25;
     node.remove();
-    if (hasContent(page) && height <= pageCapacity()) {
+    if (hasContent(page) && height <= pageCapacity() && !breakInside) {
       newPage(); host().append(node);
       if (fits(node)) return;
       node.remove();
@@ -1082,6 +1109,7 @@ function settleResumePreview(ready) {
 function renderResumePreview(immediate = false) {
   if (!resumeSnapshot) return;
   productStatus('resumeStatus','');
+  if (typeof recordResumeHistory === 'function') recordResumeHistory();
   updateResumeSaveState();
   scheduleResumeDraft();
   resumePreviewReady = false;
@@ -1249,6 +1277,17 @@ function clearResumePreview() {
 function closePortfolioCv() { closeProductDialog('portfolioCvDialog'); }
 (function initializeResumeDraftGuards() {
   const dialog = document.getElementById('portfolioCvDialog');
+  // Escape is handled here because a browser lets `cancel` be refused only a limited number
+  // of times: after a few popovers it closed the whole studio, unsaved changes and all.
+  document.addEventListener('keydown',event => {
+    if (!dialog?.open || !(event.target === document.body || dialog.contains(event.target))) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+    if (event.target.matches('input[type="search"]') && event.target.value) return; // clears the search
+    event.preventDefault();
+    if (event.repeat || (typeof closeResumeWorkspacePanel === 'function' && closeResumeWorkspacePanel())) return;
+    if (confirmResumeStudioClose()) dialog.close();
+  });
+  // Close requests that do not come from a key press.
   dialog?.addEventListener('cancel',event => {
     // Escape closes an open sheet, drawer or popover first, then the studio.
     if (typeof closeResumeWorkspacePanel === 'function' && closeResumeWorkspacePanel()) { event.preventDefault(); return; }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deviloq-static-v22';
+const CACHE_NAME = 'deviloq-static-v32';
 const CACHE_PREFIX = 'deviloq-static-';
 const STATIC_URLS = [
   '/offline.html',
@@ -48,7 +48,9 @@ const STATIC_PATHS = new Set(STATIC_URLS);
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(STATIC_URLS))
+      // 'reload' skips the browser's HTTP cache: a new version must not be filled with the
+      // files the site served a few minutes before the update.
+      .then(cache => cache.addAll(STATIC_URLS.map(url => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -83,7 +85,8 @@ self.addEventListener('fetch', event => {
   // Cache only the explicit, public app assets above. Supabase and API traffic
   // stays on the network and is never stored by this worker.
   event.respondWith(
-    fetch(request).then(response => {
+    // 'no-cache' revalidates with the server, so a page never mixes old and new scripts.
+    fetch(request, { cache: 'no-cache' }).then(response => {
       if (response.ok && response.type === 'basic') {
         const copy = response.clone();
         event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
